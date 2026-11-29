@@ -455,11 +455,11 @@
         "whisper-dictation": "whisper-dictation"
       },
       "locked": {
-        "lastModified": 1795696004,
-        "narHash": "sha256-O28tyS9IDL3LJcMmpd93MXqMGJRc/o/WgBWwBrpq2Pc=",
+        "lastModified": 1795962067,
+        "narHash": "sha256-skSBrYqtjlWg8S0WsDWtEu7E0uJhjmNwLKq2yRm4dxY=",
         "owner": "external-systems",
         "repo": "modules",
-        "rev": "74e8dc6a298be1f7cf918bd1e9228a964580cfa9",
+        "rev": "6e6a6691f79c21a8f852ec32b9be8f6ea996b986",
         "type": "github"
       },
       "original": {

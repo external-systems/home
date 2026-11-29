@@ -36,6 +36,7 @@
   in {
     imports = [
       inputs.modules.homeModules.default
+      ./claude-auto-mode.nix
       ../shared/office.nix
       ../shared/plasma.nix
     ];
