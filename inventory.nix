@@ -99,15 +99,21 @@ in {
     };
 
     # --- Remote builds (nixbuild.net-style) --- #
-    # Every PC sends builds to euc-hel-0; CI uses the instance's CI key.
+    # Every PC sends builds to euc-hel-0; CI uses the instance's CI key
+    # (shared var remote-builder-ci, never deployed; the clanServices
+    # remote-builder README, "CI", says how CI gets it). The instance is
+    # untrusted, so CI builds with --max-jobs 0.
     remote-builder = {
       module = {
         input = "clanServices";
         name = "remote-builder";
       };
       roles = {
-        # The builder's address is its deploy host, without the user.
-        server.machines.euc-hel-0.settings.address = lib.last (lib.splitString "@" hosts.euc-hel-0.targetHost);
+        server.machines.euc-hel-0.settings = {
+          # The builder's address is its deploy host, without the user.
+          address = lib.last (lib.splitString "@" hosts.euc-hel-0.targetHost);
+          ciKey.enabled = true;
+        };
         client.tags.pc = {};
       };
     };
