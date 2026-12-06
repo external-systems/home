@@ -99,10 +99,12 @@ in {
     };
 
     # --- Remote builds (nixbuild.net-style) --- #
-    # Every PC sends builds to euc-hel-0; CI uses the instance's CI key
-    # (shared var remote-builder-ci, never deployed; the clanServices
-    # remote-builder README, "CI", says how CI gets it). The instance is
-    # untrusted, so CI builds with --max-jobs 0.
+    # Every PC sends builds to euc-hel-0. The PCs are one trust domain
+    # (root on each is the owner's), so the instance is trusted: an
+    # untrusted builder refuses every input a client built itself, and
+    # Nix does not fall back (clanServices L5). A trusted server serves
+    # no other instance (DP-B1), so there is no CI key; CI would get its
+    # own builder.
     remote-builder = {
       module = {
         input = "clanServices";
@@ -112,7 +114,7 @@ in {
         server.machines.euc-hel-0.settings = {
           # The builder's address is its deploy host, without the user.
           address = lib.last (lib.splitString "@" hosts.euc-hel-0.targetHost);
-          ciKey.enabled = true;
+          trust = "trusted";
         };
         client.tags.pc = {};
       };

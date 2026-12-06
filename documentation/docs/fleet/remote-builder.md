@@ -14,8 +14,10 @@ on machines of this clan.
   `nix-daemon --stdio` and nothing else: public keys only, every key line
   `restrict` with the forced command, modern algorithms only, a sandboxed
   unit. The machine's own sshd is not touched. The instance is
-  **untrusted**: a client cannot put a path of its choice into the store.
-  The server signs what it builds (`remote-builder-signing-key`). Builds run
+  **trusted**: the PCs are one trust domain (root on each is the owner's),
+  and an untrusted builder refuses every input a client built itself
+  (clanServices limit L5), which broke ordinary builds. Every client key
+  can therefore put any path into the store. The server signs what it builds (`remote-builder-signing-key`). Builds run
   in `remote-builder.slice` (CPU weight 20, memory limit 80%). It advertises
   `benchmark`, `big-parallel`, `kvm` and `nixos-test`, and builds
   `aarch64-linux` through binfmt emulation.
@@ -24,9 +26,9 @@ on machines of this clan.
   and the ssh alias `remote-builder-euc-hel-0` (address, port, user, pinned
   host key, `StrictHostKeyChecking yes`). Plain `ssh euc-hel-0` stays the
   machine's own.
-- **CI** has the shared key `remote-builder-ci` (`ciKey.enabled`). It is
-  authorized like a client key and is untrusted too. Its private half is
-  never deployed.
+- **CI** has no key: a trusted server serves no other instance (DP-B1),
+  and a CI key would be trusted too. CI that needs a builder gets its own
+  untrusted instance on another machine.
 
 ## Order of operations
 
@@ -43,15 +45,13 @@ Run `clan vars generate` in a worktree, never on `main` (`AGENTS.md`).
 On a client:
 
 ```sh
-sudo nix store info --store ssh-ng://remote-builder-euc-hel-0   # as root, like nix-daemon
+sudo nix store info --store ssh-ng://remote-builder-euc-hel-0   # as root, like nix-daemon: Trusted: 1
 nix build --max-jobs 0 --option substituters '' --impure --expr \
   'with import <nixpkgs> {}; runCommand "proof-${toString builtins.currentTime}" {} "echo ok > $out"'
   # local jobs off and a fresh derivation: must build remotely
   # (never --rebuild with --max-jobs 0: Nix runs check builds locally)
 ```
 
-An untrusted builder refuses an input the client built itself. Build with
-`--max-jobs 0` when that happens.
 
 ## In this fleet
 
@@ -61,21 +61,6 @@ and every `pc`-tagged machine a client. It is a Hetzner Robot Xeon W-2295
 
 ## CI
 
-The owner copies the key and the connection into a repo's CI secrets. The
-private key goes from `clan` into `gh` and is never printed:
-
-```sh
-clan vars get euc-hel-0 remote-builder-ci/id_ed25519 \
-  | gh secret set REMOTE_BUILDER_KEY -R external-systems/<repo>
-clan vars get euc-hel-0 remote-builder-host-key/ssh_host_ed25519_key.pub \
-  | gh secret set REMOTE_BUILDER_HOST_KEY -R external-systems/<repo>
-ssh -G remote-builder-euc-hel-0 | awk '$1 == "hostname" {print $2}' \
-  | gh secret set REMOTE_BUILDER_HOST -R external-systems/<repo>
-ssh -G remote-builder-euc-hel-0 | awk '$1 == "port" {print $2}' \
-  | gh secret set REMOTE_BUILDER_PORT -R external-systems/<repo>
-```
-
-The runner writes root's ssh config from those secrets (user
-`rb-remote-builder`, `HostKeyAlias remote-builder`) and builds with
-`--max-jobs 0 --builders 'ssh-ng://remote-builder ...'`. The workflow step is
-in the service README, section "CI".
+No CI key today (see above). The old shared var `remote-builder-ci` is
+left in `vars/` unused; the clanServices README, section "CI", says how a
+CI instance is wired when one is added.
