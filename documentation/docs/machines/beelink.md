@@ -10,6 +10,26 @@ A **shared developer mini PC** for **matt and netsa**: a Beelink SER
 | Network | Wi-Fi through NetworkManager (networking shim, `wifi` mode) |
 | Config | `machines/beelink/configuration.nix` |
 
+## Boot entries
+
+| Entry | Desktop | Odoo (instances, PostgreSQL, nginx, Mailpit) | For |
+| --- | --- | --- | --- |
+| default | KDE Plasma | on | everyday use |
+| `kde` | KDE Plasma | off | desktop and builds with the memory Odoo would use |
+| `server` | none (text console, SSH) | on | a headless server |
+
+Pick one in the boot menu; a deploy switches to the default. Everything
+else (users, Docker, Tailscale, Wi-Fi, the remote-builder client) is the
+same in all three, including zram swap (zstd, up to half the RAM),
+which turns memory pressure into slowdowns instead of killed processes.
+Odoo's data stays on disk while `kde` runs. To switch
+without a reboot (`server` ends the desktop session):
+
+```sh
+sudo /run/current-system/specialisation/kde/bin/switch-to-configuration test
+sudo /run/booted-system/bin/switch-to-configuration test   # back to the boot entry
+```
+
 ## What is loaded
 
 - **From the tags:** KDE Plasma, the desktop apps, 1Password, the
