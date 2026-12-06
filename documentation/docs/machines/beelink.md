@@ -18,8 +18,9 @@ A **shared developer mini PC** for **matt and netsa**: a Beelink SER
   (netsa: Claude Code, pi, kimi, opencode; matt: Claude Code and pi),
   the headroom proxy, Docker, VSCodium and Ghostty.
 - **Only here:**
-    - **Odoo test instances** (`hostSpec.services.odoo`): throwaway Odoo 20
-      databases for testing, never production, reset in seconds and
+    - **Odoo test instances** (`hostSpec.services.odoo`): throwaway Odoo 19
+      and 20 databases for testing (`demo19`, `blank19`, `demo20`,
+      `blank20`: demo data or empty), never production, reset in seconds and
       snapshotted on demand, mail caught by Mailpit. Which instances
       exist, and whether they are on the home LAN for a Windows laptop,
       is in `configuration.nix`; how to use them is in the modules docs:
