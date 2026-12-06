@@ -1,4 +1,5 @@
 {
+  lib,
   pkgs,
   secrets,
   ...
@@ -48,6 +49,36 @@ in {
           expose.lan = true;
         };
       };
+    };
+  };
+
+  # Compressed swap in RAM (zstd, up to half of it) for every boot entry:
+  # Odoo, the desktop and large Nix evaluations together can exceed
+  # 20 GiB, and without swap the kernel kills a process instead of
+  # slowing down. High swappiness suits zram (no disk behind it).
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
+    memoryPercent = 50;
+  };
+  boot.kernel.sysctl."vm.swappiness" = 180;
+
+  # Boot entries besides the default (KDE and Odoo, as configured above);
+  # pick one in the boot menu, or switch a running system with
+  # `sudo /run/current-system/specialisation/<name>/bin/switch-to-configuration test`
+  # (from the default entry; `switch-to-configuration test` of
+  # /run/booted-system goes back).
+  specialisation = {
+    # The desktop without Odoo: no instances, PostgreSQL, nginx or
+    # Mailpit, to keep memory for desktop and build work. Odoo's data
+    # stays on disk for the next default or server boot.
+    kde.configuration.hostSpec.services.odoo.enable = lib.mkForce false;
+    # Headless: no KDE, no login screen, a text console; Odoo and every
+    # other service as in the default entry. Wi-Fi stays (the networking
+    # shim's NetworkManager).
+    server.configuration.hostSpec.services = {
+      kde.enable = lib.mkForce false;
+      wayland.enable = lib.mkForce false;
     };
   };
 }
