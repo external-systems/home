@@ -204,6 +204,18 @@
         "applications:zen.desktop"
         "applications:com.mitchellh.ghostty.desktop"
       ];
+      # Vaults the 1Password SSH agent offers keys from. Without this file
+      # it offers only the default vault; with it, only what is listed, so
+      # Private stays. clan-infra holds admin-ssh, the infra clan's root
+      # key. ssh reaches the agent through /etc/ssh/ssh_config
+      # (modules' onepassword sshAgent).
+      xdg.configFile."1Password/ssh/agent.toml".text = ''
+        [[ssh-keys]]
+        vault = "Private"
+
+        [[ssh-keys]]
+        vault = "clan-infra"
+      '';
       # Personal aliases (modules' shell module ships none of these).
       programs.bash.shellAliases = {
         fabric-backup = "rsync -av --progress --delete kamrui-h1:/srv/minecraft/fabric/world/ ${box.mountPoint}/BACKUPS/minecraft/fabric/world/";
