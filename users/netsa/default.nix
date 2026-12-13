@@ -216,14 +216,29 @@
         [[ssh-keys]]
         vault = "clan-infra"
       '';
-      # Personal aliases (modules' shell module ships none of these).
-      programs.bash.shellAliases = {
-        fabric-backup = "rsync -av --progress --delete kamrui-h1:/srv/minecraft/fabric/world/ ${box.mountPoint}/BACKUPS/minecraft/fabric/world/";
-        fabric-backup-local = "rsync -av --progress --delete /srv/minecraft/fabric/world/ ${box.mountPoint}/Backups/fabric/world/";
-        # Straight over ssh (the storagebox-helsinki-box alias), not the
-        # mount.
-        obsidian-pull = "rsync -avz storagebox-helsinki-box:/home/PRIVATE/OBSIDIAN/Main/ ~/Desktop/Main/";
-        kubefetch-latest = ''nix run "https://flakehub.com/f/andrewthomaslee/kubefetch/*"'';
+      # The public half of admin-ssh (1Password, vault clan-infra), so ssh
+      # can ask the agent for that one key.
+      home.file.".ssh/clan-infra-admin.pub".text = ''
+        ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIISQ7Pk9MXpD3ygKORPdmwA0YjaVoxU/u3LPksh6JBc6 admin-ssh
+      '';
+      programs = {
+        # Personal aliases (modules' shell module ships none of these).
+        bash.shellAliases = {
+          fabric-backup = "rsync -av --progress --delete kamrui-h1:/srv/minecraft/fabric/world/ ${box.mountPoint}/BACKUPS/minecraft/fabric/world/";
+          fabric-backup-local = "rsync -av --progress --delete /srv/minecraft/fabric/world/ ${box.mountPoint}/Backups/fabric/world/";
+          # Straight over ssh (the storagebox-helsinki-box alias), not the
+          # mount.
+          obsidian-pull = "rsync -avz storagebox-helsinki-box:/home/PRIVATE/OBSIDIAN/Main/ ~/Desktop/Main/";
+          kubefetch-latest = ''nix run "https://flakehub.com/f/andrewthomaslee/kubefetch/*"'';
+        };
+        # The infra clan's machines (external-systems/clan-infra): offer
+        # only admin-ssh. The 1Password agent holds more keys than sshd's
+        # MaxAuthTries (6), and admin-ssh may come last.
+        ssh.settings."*.infra.external.systems" = {
+          User = "root";
+          IdentityFile = "~/.ssh/clan-infra-admin.pub";
+          IdentitiesOnly = true;
+        };
       };
       # Home Options. Personal tools only: the shared dev apps come from
       # the dev tag (clanServices/tags/dev.nix), the nix toolchain from
