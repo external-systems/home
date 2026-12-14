@@ -22,7 +22,7 @@ The external-systems home fleet: clan machines on top of the org flakes.
 | `kamrui-h1` | AMD dev + gaming desktop (deployed) |
 | `beelink` | Shared AMD desktop (deployed) |
 | `nixos` | Intel desktop, NVIDIA gaming |
-| `ghost` | Intel dev desktop |
+| `ghost` | Intel dev laptop |
 | `hp-notebook` | Intel laptop |
 | `euc-hel-0` | Hetzner Robot server: remote builder and CI build box ([remote-builder](https://github.com/external-systems/clanServices/tree/main/services/remote-builder)) |
 

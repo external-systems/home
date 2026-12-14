@@ -40,7 +40,7 @@ services. Everything else comes from the org flakes:
 | `nixos`       | Intel desktop — dev + NVIDIA gaming (jovian)                |
 | `kamrui-h1`   | AMD dev + gaming desktop — KDE/Wayland, Steam boot entry, deployed |
 | `beelink`     | Shared AMD desktop, deployed                                |
-| `ghost`       | Intel desktop — dev                                         |
+| `ghost`       | Intel dev laptop — btrfs, Optane swap                       |
 | `hp-notebook` | Wife's Intel laptop                                         |
 | `euc-hel-0`   | Hetzner Robot server — remote builder and CI build box      |
 
