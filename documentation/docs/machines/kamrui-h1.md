@@ -2,7 +2,9 @@
 
 The **gaming and developer desktop** for **netsa and wife**: a KAMRUI
 mini PC (AMD Ryzen 7 6800H, 32 GiB, Radeon graphics) on Wi-Fi. A KDE
-desktop several people share, with Steam in each person's own session.
+desktop several people share. The default boot entry is plain KDE (the
+machine's own kernel, no Steam); the **steam** boot entry adds jovian and
+Steam in each person's own session.
 
 | | |
 | --- | --- |
@@ -15,14 +17,20 @@ desktop several people share, with Steam in each person's own session.
 
 - **From the tags:** KDE Plasma, the desktop apps, 1Password, the
   remote-builder client (`pc`); Docker, nix-ld and the dev apps (`dev`);
-  jovian and Steam (`gaming`).
-- **Gaming, as set for this machine** (`inventory.nix`,
-  `tags.roles.gaming.machines.kamrui-h1`): no Gaming Mode entry
-  (`gamingEntry = false`): everyone plays from their own KDE session.
+  the boot entries (`gaming`).
+- **Boot entries, as set for this machine** (`inventory.nix`,
+  `tags.roles.gaming.machines.kamrui-h1`):
+    - default (`defaultEntry = "plain"`): KDE on the machine's own
+      kernel, no Steam; zram and the Performance power profile at boot.
+    - **steam** (pick it in the boot menu): jovian (Valve kernel,
+      `scx_lavd`, ntsync) and Steam, which everyone plays from their own
+      KDE session.
+    - No Gaming Mode entry (`gamingEntry = false`) and no developer entry
+      (`developerEntry = false`; a Kubernetes entry comes later).
   Per-game settings for every user: Overwatch on GE-Proton with
   `gamemoderun` and a 10 GB per-game shader cache, Risk of Rain 2 on
   GE-Proton.
-- **Steam sharing** (`gaming` tag): each user has a Steam library of
+- **Steam sharing** (`gaming` tag; the steam entry): each user has a Steam library of
   their own, here on one btrfs filesystem; `sudo steam-copy-game`
   copies a game (and its shader cache) to another user as a reflink
   copy, and shader caches are synced between users.
