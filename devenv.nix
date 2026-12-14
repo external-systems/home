@@ -4,19 +4,23 @@
 # command only: the shell itself never holds it, and there is no .env.
 {
   config,
+  inputs,
   pkgs,
   ...
 }: let
   # The real clan binary (no key needed for `vars check`), built by
   # enterShell below.
   clanCli = "${config.devenv.state}/clan-cli/bin/clan";
+  # org-pkgs' varlock: one pinned version, no download per run (the org
+  # shell applies no overlays, so devenv's pkgs has none).
+  varlock = inputs.org-pkgs.packages.${pkgs.stdenv.hostPlatform.system}.varlock;
 in {
-  packages = [pkgs.bun];
+  packages = [varlock];
 
   # `clan` with the key from 1Password (the app asks to approve the read).
   # `check` runs `clan vars check` with the real binary: it needs no key.
   scripts.clan = {
-    exec = ''exec bunx varlock@1.24.0 run -- "$DEVENV_STATE/clan-cli/bin/clan" "$@"'';
+    exec = ''exec ${varlock}/bin/varlock run -- "$DEVENV_STATE/clan-cli/bin/clan" "$@"'';
     description = "The clan CLI with SOPS_AGE_KEY from 1Password (varlock run)";
   };
   org.check.extraCommands = [''"$DEVENV_STATE/clan-cli/bin/clan" vars check''];
