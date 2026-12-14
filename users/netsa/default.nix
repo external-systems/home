@@ -206,7 +206,7 @@
       ];
       # Vaults the 1Password SSH agent offers keys from. Without this file
       # it offers only the default vault; with it, only what is listed, so
-      # Private stays. clan-infra holds admin-ssh, the infra clan's root
+      # Private stays. infrastructure holds admin-ssh, the infra clan's root
       # key. ssh reaches the agent through /etc/ssh/ssh_config
       # (modules' onepassword sshAgent).
       xdg.configFile."1Password/ssh/agent.toml".text = ''
@@ -214,11 +214,11 @@
         vault = "Private"
 
         [[ssh-keys]]
-        vault = "clan-infra"
+        vault = "infrastructure"
       '';
-      # The public half of admin-ssh (1Password, vault clan-infra), so ssh
+      # The public half of admin-ssh (1Password, vault infrastructure), so ssh
       # can ask the agent for that one key.
-      home.file.".ssh/clan-infra-admin.pub".text = ''
+      home.file.".ssh/infrastructure-admin.pub".text = ''
         ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIISQ7Pk9MXpD3ygKORPdmwA0YjaVoxU/u3LPksh6JBc6 admin-ssh
       '';
       programs = {
@@ -231,12 +231,12 @@
           obsidian-pull = "rsync -avz storagebox-helsinki-box:/home/PRIVATE/OBSIDIAN/Main/ ~/Desktop/Main/";
           kubefetch-latest = ''nix run "https://flakehub.com/f/andrewthomaslee/kubefetch/*"'';
         };
-        # The infra clan's machines (external-systems/clan-infra): offer
+        # The infra clan's machines (external-systems/infrastructure): offer
         # only admin-ssh. The 1Password agent holds more keys than sshd's
         # MaxAuthTries (6), and admin-ssh may come last.
         ssh.settings."*.infra.external.systems" = {
           User = "root";
-          IdentityFile = "~/.ssh/clan-infra-admin.pub";
+          IdentityFile = "~/.ssh/infrastructure-admin.pub";
           IdentitiesOnly = true;
         };
       };
