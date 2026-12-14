@@ -28,6 +28,7 @@
           are synced between users, both as reflink copies.
           Per machine (`gaming.machines.<m>.settings`): `gamingEntry =
           false` drops the gaming entry (a desktop several people use),
+          `developerEntry = false` drops the developer entry,
           `gamingMode` boots the gaming entry into Gaming Mode as the
           locked `gamer` user (off: KDE login screen; `user` overrides
           who), `games` sets per-game Steam settings by App ID
@@ -35,7 +36,8 @@
           `outputs` picks Gaming Mode's display by connector, `diskSwap =
           false` drops disk swap in the developer entry, `defaultEntry =
           "gaming"` boots Gaming Mode by default with the desktop as the
-          "desktop" entry (a Steam Deck).
+          "desktop" entry (a Steam Deck), `defaultEntry = "plain"`
+          boots a plain KDE desktop with Steam in the "steam" entry.
       - **Users** (`netsa`, `wife`, `matt`; the users instances): which
         accounts exist on the machine.
 

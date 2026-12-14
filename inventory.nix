@@ -72,11 +72,15 @@ in {
         dev.tags.dev = {};
         gaming = {
           tags.gaming = {};
-          # kamrui-h1 is a KDE desktop for netsa and wife: Steam in each
-          # one's own session, no Gaming Mode (that is for the Steam
-          # Deck), and the developer entry.
+          # kamrui-h1 is a plain KDE desktop for netsa and wife by
+          # default (own kernel, no Steam); the "steam" boot entry has
+          # Steam in each one's own session. No Gaming Mode (that is for
+          # the Steam Deck), no developer entry (a Kubernetes entry comes
+          # later).
           machines.kamrui-h1.settings = {
+            defaultEntry = "plain";
             gamingEntry = false;
+            developerEntry = false;
             # Valve picks Proton Stable for these, which beats the
             # global GE-Proton default; a per-game tool beats Valve's.
             games = {

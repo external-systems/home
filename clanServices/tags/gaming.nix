@@ -12,15 +12,18 @@
         description = "Keep disk swap in the developer entry; false drops it there, as kubelet wants (hostSpec.system.developerSpecialisation.diskSwap).";
       };
       defaultEntry = lib.mkOption {
-        type = lib.types.enum ["desktop" "gaming"];
+        type = lib.types.enum ["desktop" "gaming" "plain"];
         default = "desktop";
         example = "gaming";
         description = ''
           Default boot entry (hostSpec.system.gamingSpecialisation.defaultEntry):
           "desktop" boots the KDE login screen with Gaming Mode as the
           "gaming" entry; "gaming" boots Gaming Mode with the desktop as
-          the "desktop" entry, as on a Steam Deck. Gaming Mode itself
-          still needs gamingMode = true.
+          the "desktop" entry, as on a Steam Deck; "plain" boots a plain
+          KDE desktop (own kernel, no Steam; zram and the boot power
+          profile stay) with the desktop as the "steam" entry (needs
+          gamingEntry = false). Gaming Mode itself still needs
+          gamingMode = true.
         '';
       };
       gamingMode = lib.mkOption {
@@ -62,7 +65,17 @@
           (hostSpec.system.gamingSpecialisation.gamingEntry). false
           leaves the desktop and developer entries: one Steam client, no
           Gaming Mode and no `gamer` user, for a desktop several people
-          use. Needs defaultEntry = "desktop".
+          use. Needs defaultEntry = "desktop" or "plain".
+        '';
+      };
+      developerEntry = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        example = false;
+        description = ''
+          Whether the machine has the "developer" boot entry
+          (hostSpec.system.developerSpecialisation): the normal kernel and
+          no Steam, for Kubernetes and VPNs later.
         '';
       };
       games = lib.mkOption {
@@ -133,7 +146,7 @@
         # The Kubernetes clan services will plug into this entry's
         # configuration hook (developerSpecialisation.configuration).
         developerSpecialisation = {
-          enable = true;
+          enable = settings.developerEntry;
           inherit (settings) diskSwap;
         };
         # Steam's defaults (GE-Proton) for every user, wherever Steam

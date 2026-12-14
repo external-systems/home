@@ -38,7 +38,7 @@ services. Everything else comes from the org flakes:
 | Machine       | Role                                                        |
 | ------------- | ----------------------------------------------------------- |
 | `nixos`       | Intel desktop — dev + NVIDIA gaming (jovian)                |
-| `kamrui-h1`   | AMD dev + gaming desktop — KDE/Wayland (jovian), deployed   |
+| `kamrui-h1`   | AMD dev + gaming desktop — KDE/Wayland, Steam boot entry, deployed |
 | `beelink`     | Shared AMD desktop, deployed                                |
 | `ghost`       | Intel desktop — dev                                         |
 | `hp-notebook` | Wife's Intel laptop                                         |
