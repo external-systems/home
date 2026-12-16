@@ -21,13 +21,13 @@ reinstalled into this clan.
   KVM for NixOS VM tests, 16 jobs). Details:
   [Remote builder (euc-hel-0)](../fleet/remote-builder.md).
 - **Headscale** (external-systems/clanServices `headscale`, server role):
-  the fleet's tailnet at `hs.<domain>` (Let's Encrypt on 443, STUN on
+  the fleet's tailnet at `hs.<org>` (Let's Encrypt on 443, STUN on
   3478/udp). euc-hel-0 is also its first client, tagged `tag:cache`,
   with a key it makes itself. GitHub runners join with an ephemeral
   `tag:ci` key and reach the attic port only.
 - **attic** (clanServices `attic`, server role): the org's Nix binary
   cache for CI, on port 8080 of `tailscale0` only
-  (`http://euc-hel-0.tail.<domain>:8080`, caches `public` and `private`,
+  (`http://euc-hel-0.tail.<org>:8080`, caches `public` and `private`,
   objects collected after 30 days). Details:
   [Tailnet and binary cache](../fleet/tailnet-cache.md).
 - **Only here:**

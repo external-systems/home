@@ -3,23 +3,25 @@
 euc-hel-0 runs the fleet's Headscale and the org's Nix binary cache
 (attic). The cache exists to cut GitHub Actions time: CI pulls what it
 built before, and only merge-queue runs push. It is reached over the
-tailnet only. Contracts: external-systems/clanServices
+tailnet only. `<org>` below is the org's zone, `secrets.domains.org`.
+Contracts: external-systems/clanServices
 `specs/headscale.md` (D102, D121) and `specs/attic.md` (D122); CI:
 external-systems/pkgs `documentation/docs/ci.md`.
 
 | | |
 | --- | --- |
-| Headscale | `https://hs.<domain>`: TLS from its own Let's Encrypt client (TLS-ALPN-01 on 443), DERP relay, STUN on 3478/udp |
-| MagicDNS | `<machine>.tail.<domain>` |
-| attic | `http://euc-hel-0.tail.<domain>:8080`, on `tailscale0` only; caches `public` and `private` |
+| Headscale | `https://hs.<org>`: TLS from its own Let's Encrypt client (TLS-ALPN-01 on 443), DERP relay, STUN on 3478/udp |
+| MagicDNS | `<machine>.tail.<org>` |
+| attic | `http://euc-hel-0.tail.<org>:8080`, on `tailscale0` only; caches `public` and `private` |
 | Who reaches the cache | tailnet users and tagged nodes; CI runners (`tag:ci`) reach port 8080 of `tag:cache` and nothing else |
 
 ## Bring-up
 
-1. **DNS** (Cloudflare, DNS only, never proxied): `hs.<domain>` A and
+1. **DNS** (Cloudflare, DNS only, never proxied): `hs.<org>` A and
    AAAA to euc-hel-0's public addresses (`secrets.hosts.euc-hel-0`).
-2. **Robot firewall** (if on): allow 443/tcp, 3478/udp and 41641/udp
-   (Tailscale direct paths) inbound.
+2. **Firewall:** the host firewall opens 443/tcp, 3478/udp and
+   41641/udp (Tailscale direct paths). The Robot firewall lets all
+   inbound traffic through; if it is ever narrowed, keep those three.
 3. **Vars** (this PR's branch, needs the age key from 1Password):
    `clan vars generate euc-hel-0`, push, merge.
 4. **Deploy** from `main`: `clan machines update euc-hel-0`. Headscale
@@ -31,8 +33,8 @@ external-systems/pkgs `documentation/docs/ci.md`.
    Keep it in 1Password and set it as the org secret
    `HEADSCALE_CI_AUTHKEY`.
 6. **CI tokens and keys** (pkgs `ci.md` has the full table):
-    - org variables `HEADSCALE_URL` (`https://hs.<domain>`), `ATTIC_URL`
-      (`http://euc-hel-0.tail.<domain>:8080`), `ATTIC_PUBLIC_KEYS`
+    - org variables `HEADSCALE_URL` (`https://hs.<org>`), `ATTIC_URL`
+      (`http://euc-hel-0.tail.<org>:8080`), `ATTIC_PUBLIC_KEYS`
       (`clan vars get euc-hel-0 attic-cache-public-key/key.pub` and
       `.../attic-cache-private-key/key.pub`, space-separated);
     - org secret `ATTIC_PULL_TOKEN` (private repos):

@@ -138,8 +138,8 @@ in {
       };
       roles = {
         server.machines.euc-hel-0.settings = {
-          serverUrl = "https://hs.${secrets.domains.primary}";
-          baseDomain = "tail.${secrets.domains.primary}";
+          serverUrl = "https://hs.${secrets.domains.org}";
+          baseDomain = "tail.${secrets.domains.org}";
         };
         client.machines.euc-hel-0.settings.tags = ["tag:cache"];
       };
@@ -153,7 +153,7 @@ in {
         input = "clanServices";
         name = "attic";
       };
-      roles.server.machines.euc-hel-0.settings.url = "http://euc-hel-0.tail.${secrets.domains.primary}:8080";
+      roles.server.machines.euc-hel-0.settings.url = "http://euc-hel-0.tail.${secrets.domains.org}:8080";
     };
 
     # --- Create Users --- #
