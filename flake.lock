@@ -455,11 +455,11 @@
         "whisper-dictation": "whisper-dictation"
       },
       "locked": {
-        "lastModified": 1797400528,
-        "narHash": "sha256-RHgM0TPAiLz7f5CWZtSRyGyH+BCPTL1u1/zk4Nd1P3E=",
+        "lastModified": 1797404188,
+        "narHash": "sha256-7J7OqTmryaq9OLm5uikRAMCvO+NmeHn96XzlUiLz8f0=",
         "owner": "external-systems",
         "repo": "modules",
-        "rev": "0b39ae7d8d06310f9d708c748f5aed245c71777e",
+        "rev": "8147d41410699c7337dfd9c271315a3fdfce90bf",
         "type": "github"
       },
       "original": {
@@ -851,11 +851,11 @@
         "skills-terraform": "skills-terraform"
       },
       "locked": {
-        "lastModified": 1797399450,
-        "narHash": "sha256-V5pb3yvUU9ZZsccjBDh01U+Ve1DC/UQNBuZMyz7PJVs=",
+        "lastModified": 1797403800,
+        "narHash": "sha256-bHFoSNqekmzNmXne9qcfGj8oUa+Vb276UzhuMRuyauM=",
         "owner": "external-systems",
         "repo": "skills",
-        "rev": "9a53cc7ac5aa0f95849bceb572ff9301d4251bf0",
+        "rev": "9b532092405c02e72abb1450b6984a54007d3b8d",
         "type": "github"
       },
       "original": {
