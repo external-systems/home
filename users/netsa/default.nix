@@ -206,17 +206,20 @@
       ];
       # Vaults the 1Password SSH agent offers keys from. Without this file
       # it offers only the default vault; with it, only what is listed, so
-      # Private stays. infrastructure holds admin-ssh, the infra clan's root
-      # key. ssh reaches the agent through /etc/ssh/ssh_config
+      # Private stays. infrastructure-test holds admin-ssh, the infra clan's
+      # root key for its test machines (one vault per environment,
+      # external-systems/infrastructure D41; add infrastructure-mgmt here
+      # once that vault exists). A vault renamed in 1Password must be
+      # renamed here too, or the agent stops offering its keys. ssh reaches the agent through /etc/ssh/ssh_config
       # (modules' onepassword sshAgent).
       xdg.configFile."1Password/ssh/agent.toml".text = ''
         [[ssh-keys]]
         vault = "Private"
 
         [[ssh-keys]]
-        vault = "infrastructure"
+        vault = "infrastructure-test"
       '';
-      # The public half of admin-ssh (1Password, vault infrastructure), so ssh
+      # The public half of admin-ssh (1Password, vault infrastructure-test), so ssh
       # can ask the agent for that one key.
       home.file.".ssh/infrastructure-admin.pub".text = ''
         ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIISQ7Pk9MXpD3ygKORPdmwA0YjaVoxU/u3LPksh6JBc6 admin-ssh
