@@ -20,6 +20,16 @@ reinstalled into this clan.
   server role): every `pc` builds here (x86_64 and emulated aarch64,
   KVM for NixOS VM tests, 16 jobs). Details:
   [Remote builder (euc-hel-0)](../fleet/remote-builder.md).
+- **Headscale** (external-systems/clanServices `headscale`, server role):
+  the fleet's tailnet at `hs.<org>` (Let's Encrypt on 443, STUN on
+  3478/udp). euc-hel-0 is also its first client, tagged `tag:cache`,
+  with a key it makes itself. GitHub runners join with an ephemeral
+  `tag:ci` key and reach the attic port only.
+- **attic** (clanServices `attic`, server role): the org's Nix binary
+  cache for CI, on port 8080 of `tailscale0` only
+  (`http://euc-hel-0.tail.<org>:8080`, caches `public` and `private`,
+  objects collected after 30 days). Details:
+  [Tailnet and binary cache](../fleet/tailnet-cache.md).
 - **Only here:**
     - Storage: the root on a thin LVM volume over NVMe RAID1 (array
       events to the journal), and the SATA ZFS mirror `zbulk` (monthly

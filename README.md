@@ -24,7 +24,7 @@ The external-systems home fleet: clan machines on top of the org flakes.
 | `nixos` | Intel desktop, NVIDIA gaming |
 | `ghost` | Intel dev laptop |
 | `hp-notebook` | Intel laptop |
-| `euc-hel-0` | Hetzner Robot server: remote builder and CI build box ([remote-builder](https://github.com/external-systems/clanServices/tree/main/services/remote-builder)) |
+| `euc-hel-0` | Hetzner Robot server: remote builder, CI build box, Headscale and the attic CI cache ([remote-builder](https://github.com/external-systems/clanServices/tree/main/services/remote-builder), [headscale](https://github.com/external-systems/clanServices/tree/main/services/headscale), [attic](https://github.com/external-systems/clanServices/tree/main/services/attic)) |
 
 ## Deploy
 

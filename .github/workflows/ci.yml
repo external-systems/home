@@ -1,6 +1,8 @@
 # Org standard CI: the external-systems/pkgs org-ci workflow. `nix flake
-# check` on PRs, the merge queue and main; on main, after it passes, the
-# docs/slides deploy to GitHub Pages and a 0.<minor>.<commits> release.
+# check` on PRs (not drafts) and the merge queue, with attic over the
+# tailnet; on main one publish job (docs/slides to GitHub Pages and a
+# 0.<minor>.<commits> release) that trusts the merge queue's run of the
+# same commit.
 #
 # Required status check for the ruleset: "ci / flake-check".
 #
@@ -14,6 +16,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   merge_group:
   workflow_dispatch:
 

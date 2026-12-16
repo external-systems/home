@@ -45,7 +45,7 @@ services. Everything else comes from the org flakes:
 | `euc-hel-0`   | Hetzner Robot server — remote builder and CI build box      |
 
 See [Fleet](fleet/index.md) for networking and
-[Remote builder](fleet/remote-builder.md) for euc-hel-0.
+[Remote builder](fleet/remote-builder.md) and [tailnet and binary cache](fleet/tailnet-cache.md) for euc-hel-0.
 
 ## Project layout
 

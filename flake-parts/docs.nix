@@ -22,6 +22,7 @@
           Fleet = [
             {"Machines and networking" = "fleet/index.md";}
             {"Remote builder (euc-hel-0)" = "fleet/remote-builder.md";}
+            {"Tailnet and binary cache (euc-hel-0)" = "fleet/tailnet-cache.md";}
             {"GitHub token rotation" = "fleet/github-token-rotation.md";}
           ];
         }
