@@ -124,6 +124,38 @@ in {
       };
     };
 
+    # --- Tailnet and binary cache (CI time) --- #
+    # Headscale on euc-hel-0, which joins its own tailnet tagged
+    # tag:cache (no var: the server makes its own key). GitHub runners
+    # join with an ephemeral tag:ci key (org secret HEADSCALE_CI_AUTHKEY)
+    # and reach the attic port and nothing else (clanServices D121). The
+    # PCs join in a later PR: their shared key is made on the running
+    # server first.
+    tailnet = {
+      module = {
+        input = "clanServices";
+        name = "headscale";
+      };
+      roles = {
+        server.machines.euc-hel-0.settings = {
+          serverUrl = "https://hs.${secrets.domains.primary}";
+          baseDomain = "tail.${secrets.domains.primary}";
+        };
+        client.machines.euc-hel-0.settings.tags = ["tag:cache"];
+      };
+    };
+
+    # attic on euc-hel-0, on tailscale0 only (clanServices D122): CI's
+    # merge-queue runs push, every run pulls. Caches `public` and
+    # `private`; tokens in the var attic-cache-tokens.
+    cache = {
+      module = {
+        input = "clanServices";
+        name = "attic";
+      };
+      roles.server.machines.euc-hel-0.settings.url = "http://euc-hel-0.tail.${secrets.domains.primary}:8080";
+    };
+
     # --- Create Users --- #
     # Admin
     root = {

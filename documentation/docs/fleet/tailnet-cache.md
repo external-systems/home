@@ -1,0 +1,60 @@
+# Tailnet and binary cache (euc-hel-0)
+
+euc-hel-0 runs the fleet's Headscale and the org's Nix binary cache
+(attic). The cache exists to cut GitHub Actions time: CI pulls what it
+built before, and only merge-queue runs push. It is reached over the
+tailnet only. Contracts: external-systems/clanServices
+`specs/headscale.md` (D102, D121) and `specs/attic.md` (D122); CI:
+external-systems/pkgs `documentation/docs/ci.md`.
+
+| | |
+| --- | --- |
+| Headscale | `https://hs.<domain>`: TLS from its own Let's Encrypt client (TLS-ALPN-01 on 443), DERP relay, STUN on 3478/udp |
+| MagicDNS | `<machine>.tail.<domain>` |
+| attic | `http://euc-hel-0.tail.<domain>:8080`, on `tailscale0` only; caches `public` and `private` |
+| Who reaches the cache | tailnet users and tagged nodes; CI runners (`tag:ci`) reach port 8080 of `tag:cache` and nothing else |
+
+## Bring-up
+
+1. **DNS** (Cloudflare, DNS only, never proxied): `hs.<domain>` A and
+   AAAA to euc-hel-0's public addresses (`secrets.hosts.euc-hel-0`).
+2. **Robot firewall** (if on): allow 443/tcp, 3478/udp and 41641/udp
+   (Tailscale direct paths) inbound.
+3. **Vars** (this PR's branch, needs the age key from 1Password):
+   `clan vars generate euc-hel-0`, push, merge.
+4. **Deploy** from `main`: `clan machines update euc-hel-0`. Headscale
+   gets its certificate on first start; euc-hel-0 joins its own tailnet
+   tagged `tag:cache`; attic creates its caches with the var keys.
+5. **CI key:** on euc-hel-0,
+   `headscale users list` (the `tailnet` user's id), then
+   `headscale preauthkeys create --reusable --ephemeral --tags tag:ci --expiration 2160h --user <id>`.
+   Keep it in 1Password and set it as the org secret
+   `HEADSCALE_CI_AUTHKEY`.
+6. **CI tokens and keys** (pkgs `ci.md` has the full table):
+    - org variables `HEADSCALE_URL` (`https://hs.<domain>`), `ATTIC_URL`
+      (`http://euc-hel-0.tail.<domain>:8080`), `ATTIC_PUBLIC_KEYS`
+      (`clan vars get euc-hel-0 attic-cache-public-key/key.pub` and
+      `.../attic-cache-private-key/key.pub`, space-separated);
+    - org secret `ATTIC_PULL_TOKEN` (private repos):
+      `clan vars get euc-hel-0 attic-cache-tokens/pull-private`;
+    - each repo's `cache-push` environment secret `ATTIC_PUSH_TOKEN`:
+      `ci-public` for public repos without private inputs, `ci-private`
+      for the others.
+7. **PCs join** (a later PR): a reusable key of the `tailnet` user
+   (`headscale preauthkeys create --reusable --expiration 8760h --user <id>`)
+   into the shared var `headscale-tailnet-authkey`, the `client` roles
+   for the PCs in `tailnet` and `cache`, and the pull token into the
+   shared var `attic-cache-pull`
+   (`clan vars get euc-hel-0 attic-cache-tokens/pull-private | clan vars set <pc> attic-cache-pull/token`).
+   A PC has one tailscaled: joining the Headscale tailnet replaces any
+   other Tailscale login on it (the `pc` tag's Tailscale tray stays).
+
+## Operating
+
+- Nodes: `headscale nodes list`. CI runners are ephemeral and leave by
+  themselves.
+- Cache: `systemctl status atticd attic-cache-caches`; data in
+  `/var/lib/atticd` (the NVMe root). Objects unused for 30 days are
+  collected every 12 hours.
+- Tokens expire after a year: `clan vars generate euc-hel-0 --regenerate --generator attic-cache-tokens`
+  on a branch, then hand them out again.
