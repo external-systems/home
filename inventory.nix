@@ -131,7 +131,11 @@ in {
     # and reach the attic port and nothing else (clanServices D121). The
     # PCs join as nodes of the `tailnet` user with the shared reusable key
     # in the var headscale-tailnet-authkey. Split DNS (D123): only
-    # tail.<org> goes to MagicDNS, the PCs keep their LAN's DNS.
+    # tail.<org> goes to MagicDNS, the PCs keep their LAN's DNS. The
+    # client role brings the tray (on a graphical desktop) and the session
+    # operator rule (D125). infrastructure's terranix machines join with
+    # an ephemeral tag:infra-test key (1Password infrastructure-test,
+    # item headscale-authkey) and reach the cache port only (D126).
     tailnet = {
       module = {
         input = "clanServices";
@@ -142,29 +146,61 @@ in {
           serverUrl = "https://hs.${secrets.domains.org}";
           baseDomain = "tail.${secrets.domains.org}";
           overrideLocalDns = false;
+          restrictedTags."tag:infra-test".reach = ["tag:cache:8080"];
         };
         client = {
           machines.euc-hel-0.settings.tags = ["tag:cache"];
-          tags.pc = {};
+          # the PCs trust tailscale0 (the policy is the gate)
+          tags.pc.settings.trustInterface = true;
         };
       };
     };
 
     # attic on euc-hel-0, on tailscale0 only (clanServices D122): CI's
     # merge-queue runs push, every run pulls. Caches `public` and
-    # `private`; tokens in the var attic-cache-tokens. The PCs and
-    # euc-hel-0 itself (remote builds reuse what CI built) pull from both
-    # caches with the shared pull token (var attic-cache-pull).
+    # `private`; tokens in the var attic-cache-tokens. The `dev` cache
+    # (D127): the PCs and euc-hel-0 push every new store path to it
+    # (watch-store), so what euc-hel-0 builds for one PC reaches the
+    # others; only they read it, never CI. The PCs' token is the shared
+    # var attic-cache-push (from attic-cache-tokens/dev); euc-hel-0 mints
+    # its own.
     cache = {
       module = {
         input = "clanServices";
         name = "attic";
       };
       roles = {
-        server.machines.euc-hel-0.settings.url = "http://euc-hel-0.tail.${secrets.domains.org}:8080";
+        server.machines.euc-hel-0.settings = {
+          url = "http://euc-hel-0.tail.${secrets.domains.org}:8080";
+          caches = {
+            public.public = true;
+            private.public = false;
+            dev = {
+              public = false;
+              everyClient = false;
+              # what came from upstream or from CI is not pushed again
+              upstreamKeyNames = ["cache.nixos.org-1" "cache-public-1" "cache-private-1"];
+            };
+          };
+          tokens = {
+            ci-public = {
+              pull = ["public"];
+              push = ["public"];
+            };
+            ci-private = {
+              pull = ["public" "private"];
+              push = ["private"];
+            };
+            pull-private.pull = ["public" "private"];
+            dev = {
+              pull = ["public" "private" "dev"];
+              push = ["dev"];
+            };
+          };
+        };
         client = {
-          machines.euc-hel-0 = {};
-          tags.pc = {};
+          machines.euc-hel-0.settings.push = "dev";
+          tags.pc.settings.push = "dev";
         };
       };
     };
