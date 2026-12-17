@@ -76,7 +76,7 @@ external-systems/pkgs `documentation/docs/ci.md`.
 
 | Cache | Who pushes | Who reads |
 | --- | --- | --- |
-| `public`, `private` | merge-queue CI runs only | CI, the PCs, euc-hel-0 |
+| `public`, `private` | CI only: merge-queue runs that ran the check, and `main`'s `cache-fill` when the queue reused a PR check (pkgs `ci.md`) | CI, the PCs, euc-hel-0 |
 | `dev` | the PCs and euc-hel-0 (`attic-cache-watch-store`: every new store path) | the PCs and euc-hel-0, never CI |
 
 - What euc-hel-0 builds for one PC lands in `dev`, so the next PC
