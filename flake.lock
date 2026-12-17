@@ -92,11 +92,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797507313,
-        "narHash": "sha256-NiOl/0f4eb3ijKSjM6oppL+0NODlyP6OC2L9sjSpzZ4=",
+        "lastModified": 1797525769,
+        "narHash": "sha256-d3rmVmicrnEcN/ORNfueyVuorqVSy1frBmSqzfWzo94=",
         "owner": "external-systems",
         "repo": "clanServices",
-        "rev": "9fa141ec9017f5363c05964fa70e0d9ee856d949",
+        "rev": "507d48c9ee5b036cf2f5e96fd984a8575a2c4b4a",
         "type": "github"
       },
       "original": {
@@ -455,11 +455,11 @@
         "whisper-dictation": "whisper-dictation"
       },
       "locked": {
-        "lastModified": 1797506084,
-        "narHash": "sha256-ZdIwA7aMcRCWhB4ojodOEXPzr7eyFDfwEr+EoLE7gY8=",
+        "lastModified": 1797528879,
+        "narHash": "sha256-icYRrQYgKci1+H9r2/u0Mjz5d8sXc4cOtLjnovhM4LA=",
         "owner": "external-systems",
         "repo": "modules",
-        "rev": "8561117eba3c8c86b5d6235baf9e1eb91cc7a62b",
+        "rev": "faf452d34868527cec8e756a02339a5bc1172ddd",
         "type": "github"
       },
       "original": {

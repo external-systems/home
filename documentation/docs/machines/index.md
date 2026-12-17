@@ -15,7 +15,7 @@ general: [Machines and networking](../fleet/index.md).
 | [nixos](nixos.md) | old gaming desktop, to become a server | netsa, wife | `pc` `dev` `gaming` |
 | [ghost](ghost.md) | netsa's developer laptop | netsa | `pc` `dev` |
 | [hp-notebook](hp-notebook.md) | wife's laptop | wife | `pc` |
-| [euc-hel-0](euc-hel-0.md) | remote builder, CI build box, Headscale and the attic CI cache (Hetzner) | root only | `server` |
+| [euc-hel-0](euc-hel-0.md) | remote builder, CI build box, Headscale, the attic CI cache and the MDMesh test instance, behind nginx (Hetzner) | root only | `server` |
 
 ## What the tags load
 
