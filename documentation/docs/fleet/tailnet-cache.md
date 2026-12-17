@@ -5,15 +5,16 @@ euc-hel-0 runs the fleet's Headscale and the org's Nix binary cache
 built before, and only merge-queue runs push. It is reached over the
 tailnet only. `<org>` below is the org's zone, `secrets.domains.org`.
 Contracts: external-systems/clanServices
-`specs/headscale.md` (D102, D121) and `specs/attic.md` (D122); CI:
+`specs/headscale.md` (D102, D121, D124 to D126) and `specs/attic.md`
+(D122, D127); CI:
 external-systems/pkgs `documentation/docs/ci.md`.
 
 | | |
 | --- | --- |
 | Headscale | `https://hs.<org>`: TLS from its own Let's Encrypt client (TLS-ALPN-01 on 443), DERP relay, STUN on 3478/udp |
 | MagicDNS | `<machine>.tail.<org>` |
-| attic | `http://euc-hel-0.tail.<org>:8080`, on `tailscale0` only; caches `public` and `private` |
-| Who reaches the cache | tailnet users and tagged nodes; CI runners (`tag:ci`) reach port 8080 of `tag:cache` and nothing else |
+| attic | `http://euc-hel-0.tail.<org>:8080`, on `tailscale0` only; caches `public`, `private` (CI's) and `dev` (the dev machines') |
+| Who reaches the cache | tailnet users and tagged nodes; CI runners (`tag:ci`) and infrastructure's test machines (`tag:infra-test`) reach port 8080 of `tag:cache` and nothing else |
 
 ## Bring-up
 
@@ -59,14 +60,35 @@ external-systems/pkgs `documentation/docs/ci.md`.
    tailscaled: the Headscale tailnet replaces any other Tailscale login
    on it.
 
+8. **The dev cache** (D127): the PCs push with the shared var
+   `attic-cache-push/token`, set once from
+   `clan vars get euc-hel-0 attic-cache-tokens/dev` like step 7.
+   euc-hel-0 mints its own token (`attic-cache-self-token`).
+9. **infrastructure's machines** (D126): a reusable, ephemeral key
+   tagged `tag:infra-test`
+   (`headscale preauthkeys create --reusable --ephemeral --tags tag:infra-test --expiration 2160h --user 1`),
+   kept in 1Password `infrastructure-test`, item `headscale-authkey`,
+   field `credential`. Their clan runs a client-only `headscale`
+   instance (`loginServer = "https://hs.<org>"`). Offline for 30 min,
+   such a node is deleted; it joins again at its next boot.
+
 ## Who pushes
 
-Merge-queue CI runs only. The PCs, agents and euc-hel-0's remote builds
-pull but never push: attic trusts whatever a push token sends (Nix cannot
-check an input-addressed path against its derivation), and CI
-substitutes from attic, so a bad path could turn a check green without
-running it. euc-hel-0's own builds stay in its store and reach the PC
-that asked through the remote builder.
+| Cache | Who pushes | Who reads |
+| --- | --- | --- |
+| `public`, `private` | merge-queue CI runs only | CI, the PCs, euc-hel-0 |
+| `dev` | the PCs and euc-hel-0 (`attic-cache-watch-store`: every new store path) | the PCs and euc-hel-0, never CI |
+
+- What euc-hel-0 builds for one PC lands in `dev`, so the next PC
+  substitutes it, even after euc-hel-0 collects its store.
+- Paths that came from cache.nixos.org, `public` or `private` are not
+  pushed again (`upstreamKeyNames`).
+- CI never reads `dev`, and no CI token can: euc-hel-0 is a trusted
+  remote builder, so any PC (or an agent on one) can put any path into
+  its store. attic trusts what a push token sends (Nix cannot check an
+  input-addressed path against its derivation); if CI read `dev`, one
+  bad path could turn a check green. The flow is one way: dev machines
+  read what CI pushed, CI never reads what they pushed.
 
 ## Headscale on the internet
 
@@ -75,20 +97,25 @@ admin API and metrics listen on localhost only, joining needs a
 pre-auth key, and the DERP relay serves only the tailnet's nodes. The
 firewall drops per-source floods (clanServices D124): new connections to
 443 over 30/min (burst 60) and STUN over 20/s (burst 100), per IPv4
-address or IPv6 /64. Joined nodes hold one connection and never hit it.
+address or IPv6 /64. It works with nftables (an own table before the
+NixOS firewall) and iptables (`hashlimit`, euc-hel-0 today). Joined nodes hold one connection and never hit it.
 
 ## Operating
 
 - Deploy euc-hel-0 with `clan machines update euc-hel-0 --upload-inputs`
   (it builds on itself and cannot fetch the private `secrets` input).
-- PCs with KDE show the Tailscale tray; whoever logs in becomes the
-  Tailscale operator and can connect or switch from the tray.
+- PCs with a graphical desktop show the Tailscale tray; whoever logs in
+  becomes the Tailscale operator and can connect or switch from the
+  tray. This comes from the clanServices `headscale` client (D125), not
+  from modules.
+- Push to `dev`: `systemctl status attic-cache-watch-store` (on a PC or
+  euc-hel-0); it retries every 30 s while the tailnet is down.
 - Nodes: `headscale nodes list`. CI runners are ephemeral and leave by
   themselves.
 - Cache: `systemctl status atticd attic-cache-caches`; data in
   `/var/lib/atticd` (the NVMe root). Objects unused for 30 days are
   collected every 12 hours.
-- A PC's cache: `nix config show substituters` lists both attic
+- A PC's cache: `nix config show substituters` lists the three attic
   caches; Nix falls back to cache.nixos.org after 5 s when the tailnet
   is down.
 - The PCs' key expires after a year: make a new one and
