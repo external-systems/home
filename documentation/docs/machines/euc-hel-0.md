@@ -21,8 +21,8 @@ reinstalled into this clan.
   KVM for NixOS VM tests, 16 jobs). Details:
   [Remote builder (euc-hel-0)](../fleet/remote-builder.md).
 - **Headscale** (external-systems/clanServices `headscale`, server role):
-  the fleet's tailnet at `hs.<org>` (Let's Encrypt on 443, STUN on
-  3478/udp). euc-hel-0 is also its first client, tagged `tag:cache`,
+  the fleet's tailnet at `hs.<org>`, behind nginx (loopback port 8085;
+  STUN on 3478/udp stays direct). euc-hel-0 is also its first client, tagged `tag:cache`,
   with a key it makes itself. GitHub runners join with an ephemeral
   `tag:ci` key and reach the attic port only.
 - **attic** (clanServices `attic`, server role): the org's Nix binary
@@ -30,6 +30,14 @@ reinstalled into this clan.
   (`http://euc-hel-0.tail.<org>:8080`, caches `public` and `private`,
   objects collected after 30 days). Details:
   [Tailnet and binary cache](../fleet/tailnet-cache.md).
+- **nginx** owns ports 80 and 443 for every public site here, each
+  with its own Let's Encrypt certificate (HTTP-01). Headscale's
+  per-source rate limit on 443 covers all of them.
+- **MDMesh** (external-systems/modules `hostSpec.services.mdmesh`): a
+  test and demo instance of the Android device manager at
+  `https://mdmesh.<org>`. It runs as containers behind nginx, with no
+  backups. The first admin password is in
+  `/var/lib/mdmesh/admin-password`, and `mdmesh-reset --yes` starts over.
 - **Only here:**
     - Storage: the root on a thin LVM volume over NVMe RAID1 (array
       events to the journal), and the SATA ZFS mirror `zbulk` (monthly

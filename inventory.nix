@@ -136,6 +136,9 @@ in {
     # operator rule (D125). infrastructure's terranix machines join with
     # an ephemeral tag:infra-test key (1Password infrastructure-test,
     # item headscale-authkey) and reach the cache port only (D126).
+    # Behind the host's nginx (D128), which owns 80/443 on euc-hel-0 so
+    # test services (MDMesh) share them; ACME settings in its
+    # configuration.nix.
     tailnet = {
       module = {
         input = "clanServices";
@@ -144,6 +147,7 @@ in {
       roles = {
         server.machines.euc-hel-0.settings = {
           serverUrl = "https://hs.${secrets.domains.org}";
+          tls.mode = "nginx";
           baseDomain = "tail.${secrets.domains.org}";
           overrideLocalDns = false;
           restrictedTags."tag:infra-test".reach = ["tag:cache:8080"];

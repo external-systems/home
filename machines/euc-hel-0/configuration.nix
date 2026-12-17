@@ -49,6 +49,20 @@
   # stable 8 hex digits work.
   networking.hostId = builtins.substring 0 8 (builtins.hashString "sha256" "euc-hel-0");
 
+  # nginx owns 80/443 (Headscale, clanServices D128, and the test
+  # services below); every virtual host gets a Let's Encrypt certificate.
+  security.acme = {
+    acceptTerms = true;
+    defaults.email = "hostmaster@${secrets.domains.org}";
+  };
+
+  # MDMesh test instance (external-systems/modules): containers behind
+  # nginx, no backups; mdmesh-reset starts over.
+  hostSpec.services.mdmesh = {
+    enable = true;
+    domain = "mdmesh.${secrets.domains.org}";
+  };
+
   # Root is a thin LV (disko.nix): the initrd needs the thin-pool tools,
   # and discards keep the pools from filling up.
   services = {
