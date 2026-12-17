@@ -7,7 +7,13 @@
   config = {
     # --- hostSpec options --- #
     hostSpec = {
-      networking.tailscale.systray = true;
+      # Every PC is a client of the `tailnet` instance (inventory.nix).
+      # modules' tailscale: GRO forwarding tuning, firewall, trusted
+      # tailscale0; the tray wherever KDE runs.
+      networking.tailscale = {
+        enable = true;
+        systray = config.hostSpec.services.kde.enable;
+      };
       # Bluetooth comes from facter.json (modules' hostSpec.hardware.bluetooth).
       hardware.sound.enable = true;
       services = {

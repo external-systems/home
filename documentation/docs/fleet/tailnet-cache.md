@@ -42,14 +42,22 @@ external-systems/pkgs `documentation/docs/ci.md`.
     - each repo's `cache-push` environment secret `ATTIC_PUSH_TOKEN`:
       `ci-public` for public repos without private inputs, `ci-private`
       for the others.
-7. **PCs join** (a later PR): a reusable key of the `tailnet` user
-   (`headscale preauthkeys create --reusable --expiration 8760h --user <id>`)
-   into the shared var `headscale-tailnet-authkey`, the `client` roles
-   for the PCs in `tailnet` and `cache`, and the pull token into the
-   shared var `attic-cache-pull`
-   (`clan vars get euc-hel-0 attic-cache-tokens/pull-private | clan vars set <pc> attic-cache-pull/token`).
-   A PC has one tailscaled: joining the Headscale tailnet replaces any
-   other Tailscale login on it (the `pc` tag's Tailscale tray stays).
+7. **PCs join** (every machine tagged `pc` is a `client` in `tailnet`
+   and `cache`). Two shared vars, set once on a branch (1Password):
+    - `headscale-tailnet-authkey/authkey`: a reusable key of the
+      `tailnet` user, from euc-hel-0:
+      `headscale preauthkeys create --reusable --expiration 8760h --user 1`;
+    - `attic-cache-pull/token`:
+      `clan vars get euc-hel-0 attic-cache-tokens/pull-private`.
+
+   Set each with `clan vars set <pc> <generator>/<file>` (stdin), then
+   `clan vars generate <m>` for every PC and euc-hel-0 so each can
+   decrypt them. euc-hel-0 is a `cache` client too: remote builds
+   substitute what CI already built.
+   Deploy the PCs. Split DNS (`overrideLocalDns = false`): only
+   `tail.<org>` goes to MagicDNS; LAN names keep working. A PC has one
+   tailscaled: the Headscale tailnet replaces any other Tailscale login
+   on it.
 
 ## Operating
 
@@ -58,5 +66,11 @@ external-systems/pkgs `documentation/docs/ci.md`.
 - Cache: `systemctl status atticd attic-cache-caches`; data in
   `/var/lib/atticd` (the NVMe root). Objects unused for 30 days are
   collected every 12 hours.
+- A PC's cache: `nix config show substituters` lists both attic
+  caches; Nix falls back to cache.nixos.org after 5 s when the tailnet
+  is down.
+- The PCs' key expires after a year: make a new one and
+  `clan vars set <pc> headscale-tailnet-authkey/authkey` on a branch
+  (joined PCs stay joined).
 - Tokens expire after a year: `clan vars generate euc-hel-0 --regenerate --generator attic-cache-tokens`
   on a branch, then hand them out again.

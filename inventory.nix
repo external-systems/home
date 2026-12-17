@@ -129,8 +129,9 @@ in {
     # tag:cache (no var: the server makes its own key). GitHub runners
     # join with an ephemeral tag:ci key (org secret HEADSCALE_CI_AUTHKEY)
     # and reach the attic port and nothing else (clanServices D121). The
-    # PCs join in a later PR: their shared key is made on the running
-    # server first.
+    # PCs join as nodes of the `tailnet` user with the shared reusable key
+    # in the var headscale-tailnet-authkey. Split DNS (D123): only
+    # tail.<org> goes to MagicDNS, the PCs keep their LAN's DNS.
     tailnet = {
       module = {
         input = "clanServices";
@@ -140,20 +141,32 @@ in {
         server.machines.euc-hel-0.settings = {
           serverUrl = "https://hs.${secrets.domains.org}";
           baseDomain = "tail.${secrets.domains.org}";
+          overrideLocalDns = false;
         };
-        client.machines.euc-hel-0.settings.tags = ["tag:cache"];
+        client = {
+          machines.euc-hel-0.settings.tags = ["tag:cache"];
+          tags.pc = {};
+        };
       };
     };
 
     # attic on euc-hel-0, on tailscale0 only (clanServices D122): CI's
     # merge-queue runs push, every run pulls. Caches `public` and
-    # `private`; tokens in the var attic-cache-tokens.
+    # `private`; tokens in the var attic-cache-tokens. The PCs and
+    # euc-hel-0 itself (remote builds reuse what CI built) pull from both
+    # caches with the shared pull token (var attic-cache-pull).
     cache = {
       module = {
         input = "clanServices";
         name = "attic";
       };
-      roles.server.machines.euc-hel-0.settings.url = "http://euc-hel-0.tail.${secrets.domains.org}:8080";
+      roles = {
+        server.machines.euc-hel-0.settings.url = "http://euc-hel-0.tail.${secrets.domains.org}:8080";
+        client = {
+          machines.euc-hel-0 = {};
+          tags.pc = {};
+        };
+      };
     };
 
     # --- Create Users --- #
