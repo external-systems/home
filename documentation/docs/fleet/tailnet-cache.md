@@ -51,7 +51,9 @@ external-systems/pkgs `documentation/docs/ci.md`.
       `clan vars get euc-hel-0 attic-cache-tokens/pull-private`.
 
    Set each with `clan vars set <pc> <generator>/<file>` (stdin), then
-   `clan vars generate <pc>` for every PC so each can decrypt them.
+   `clan vars generate <m>` for every PC and euc-hel-0 so each can
+   decrypt them. euc-hel-0 is a `cache` client too: remote builds
+   substitute what CI already built.
    Deploy the PCs. Split DNS (`overrideLocalDns = false`): only
    `tail.<org>` goes to MagicDNS; LAN names keep working. A PC has one
    tailscaled: the Headscale tailnet replaces any other Tailscale login

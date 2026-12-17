@@ -152,8 +152,9 @@ in {
 
     # attic on euc-hel-0, on tailscale0 only (clanServices D122): CI's
     # merge-queue runs push, every run pulls. Caches `public` and
-    # `private`; tokens in the var attic-cache-tokens. The PCs pull from
-    # both caches with the shared pull token (var attic-cache-pull).
+    # `private`; tokens in the var attic-cache-tokens. The PCs and
+    # euc-hel-0 itself (remote builds reuse what CI built) pull from both
+    # caches with the shared pull token (var attic-cache-pull).
     cache = {
       module = {
         input = "clanServices";
@@ -161,7 +162,10 @@ in {
       };
       roles = {
         server.machines.euc-hel-0.settings.url = "http://euc-hel-0.tail.${secrets.domains.org}:8080";
-        client.tags.pc = {};
+        client = {
+          machines.euc-hel-0 = {};
+          tags.pc = {};
+        };
       };
     };
 
