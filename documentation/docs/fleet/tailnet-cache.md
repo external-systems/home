@@ -59,8 +59,30 @@ external-systems/pkgs `documentation/docs/ci.md`.
    tailscaled: the Headscale tailnet replaces any other Tailscale login
    on it.
 
+## Who pushes
+
+Merge-queue CI runs only. The PCs, agents and euc-hel-0's remote builds
+pull but never push: attic trusts whatever a push token sends (Nix cannot
+check an input-addressed path against its derivation), and CI
+substitutes from attic, so a bad path could turn a check green without
+running it. euc-hel-0's own builds stay in its store and reach the PC
+that asked through the remote builder.
+
+## Headscale on the internet
+
+No proxy: Headscale serves its own TLS on 443 and STUN on 3478/udp. The
+admin API and metrics listen on localhost only, joining needs a
+pre-auth key, and the DERP relay serves only the tailnet's nodes. The
+firewall drops per-source floods (clanServices D124): new connections to
+443 over 30/min (burst 60) and STUN over 20/s (burst 100), per IPv4
+address or IPv6 /64. Joined nodes hold one connection and never hit it.
+
 ## Operating
 
+- Deploy euc-hel-0 with `clan machines update euc-hel-0 --upload-inputs`
+  (it builds on itself and cannot fetch the private `secrets` input).
+- PCs with KDE show the Tailscale tray; whoever logs in becomes the
+  Tailscale operator and can connect or switch from the tray.
 - Nodes: `headscale nodes list`. CI runners are ephemeral and leave by
   themselves.
 - Cache: `systemctl status atticd attic-cache-caches`; data in
