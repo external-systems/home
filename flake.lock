@@ -92,11 +92,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797525769,
+        "lastModified": 1797541818,
         "narHash": "sha256-d3rmVmicrnEcN/ORNfueyVuorqVSy1frBmSqzfWzo94=",
         "owner": "external-systems",
         "repo": "clanServices",
-        "rev": "507d48c9ee5b036cf2f5e96fd984a8575a2c4b4a",
+        "rev": "2c190b384fa922528110881af1d52eae3063a1e9",
         "type": "github"
       },
       "original": {
@@ -455,11 +455,11 @@
         "whisper-dictation": "whisper-dictation"
       },
       "locked": {
-        "lastModified": 1797528879,
+        "lastModified": 1797541820,
         "narHash": "sha256-icYRrQYgKci1+H9r2/u0Mjz5d8sXc4cOtLjnovhM4LA=",
         "owner": "external-systems",
         "repo": "modules",
-        "rev": "faf452d34868527cec8e756a02339a5bc1172ddd",
+        "rev": "5ac7b9d301338be7d343f8a7a516a26761ff9227",
         "type": "github"
       },
       "original": {
