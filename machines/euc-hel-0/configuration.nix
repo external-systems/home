@@ -8,6 +8,7 @@
 # is borg's layout reworked for this reinstall (NVMe RAID1, SATA ZFS
 # mirror).
 {
+  inputs,
   pkgs,
   secrets,
   ...
@@ -61,6 +62,9 @@
   hostSpec.services.mdmesh = {
     enable = true;
     domain = "mdmesh.${secrets.domains.org}";
+    # Served at https://mdmesh.<org>/apks/ for the console's "Use a
+    # link"; android-apk-demo.apk.sha256 beside it is the checksum.
+    apks = [inputs.android-apk.packages.${pkgs.stdenv.hostPlatform.system}.apk];
   };
 
   # Root is a thin LV (disko.nix): the initrd needs the thin-pool tools,
