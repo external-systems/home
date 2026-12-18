@@ -136,6 +136,7 @@ in {
     # operator rule (D125). infrastructure's terranix machines join with
     # an ephemeral tag:infra-test key (1Password infrastructure-test,
     # item headscale-authkey) and reach the cache port only (D126).
+    # Phones join with a reusable tag:phone key and reach nothing.
     # Behind the host's nginx (D128), which owns 80/443 on euc-hel-0 so
     # test services (MDMesh) share them; ACME settings in its
     # configuration.nix.
@@ -150,7 +151,13 @@ in {
           tls.mode = "nginx";
           baseDomain = "tail.${secrets.domains.org}";
           overrideLocalDns = false;
-          restrictedTags."tag:infra-test".reach = ["tag:cache:8080"];
+          restrictedTags = {
+            "tag:infra-test".reach = ["tag:cache:8080"];
+            # MDMesh-managed Android phones, joined with a reusable
+            # tag:phone key (1Password Personal, headscale-phone-authkey):
+            # they reach no node; the tailnet users reach them (support).
+            "tag:phone".reach = [];
+          };
         };
         client = {
           machines.euc-hel-0.settings.tags = ["tag:cache"];

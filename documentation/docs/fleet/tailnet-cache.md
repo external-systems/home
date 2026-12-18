@@ -15,6 +15,7 @@ external-systems/pkgs `documentation/docs/ci.md`.
 | MagicDNS | `<machine>.tail.<org>` |
 | attic | `http://euc-hel-0.tail.<org>:8080`, on `tailscale0` only; caches `public`, `private` (CI's) and `dev` (the dev machines') |
 | Who reaches the cache | tailnet users and tagged nodes; CI runners (`tag:ci`) and infrastructure's test machines (`tag:infra-test`) reach port 8080 of `tag:cache` and nothing else |
+| Phones | MDMesh-managed Android phones, tagged `tag:phone`: they reach no node; tailnet users reach them |
 
 ## Bring-up
 
@@ -71,6 +72,15 @@ external-systems/pkgs `documentation/docs/ci.md`.
    field `credential`. Their clan runs a client-only `headscale`
    instance (`loginServer = "https://hs.<org>"`). Offline for 30 min,
    such a node is deleted; it joins again at its next boot.
+10. **Phones**: a reusable key tagged `tag:phone`, not ephemeral (a
+    phone is often offline), made on euc-hel-0 straight into 1Password
+    `Personal`, item `headscale-phone-authkey`, field `credential`:
+    `headscale preauthkeys create --reusable --tags tag:phone --expiration 2160h --user 1`.
+    On the phone: Tailscale app → ⋮ → **Use custom coordination
+    server** → `https://hs.<org>` → **Use an auth key**, paste it, then
+    tap **Connect** (not Log in). A `tag:phone` node reaches no other
+    node (`restrictedTags` in `inventory.nix`); the tailnet users reach
+    it. A new key every 90 days; joined phones stay joined.
 
 ## Who pushes
 
