@@ -22,11 +22,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797573768,
-        "narHash": "sha256-uJwyJ/04ta9Ee7Yg9HPdtIdhscwMIJuDesPPTEmbjJU=",
+        "lastModified": 1797578270,
+        "narHash": "sha256-aTJC5M1S6KbkgmdBxrEUykJGPUVU7GnRBsZSIVdm18U=",
         "owner": "external-systems",
         "repo": "android-apk",
-        "rev": "46af904b022acc75144d5233dc9312f56b7d4d88",
+        "rev": "9ca2b455cef4fa7455cc65c27300a0ab8c7cd376",
         "type": "github"
       },
       "original": {
