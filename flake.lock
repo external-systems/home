@@ -1,5 +1,40 @@
 {
   "nodes": {
+    "android-apk": {
+      "inputs": {
+        "flake-parts": [
+          "android-apk",
+          "org-pkgs",
+          "flake-parts"
+        ],
+        "import-tree": [
+          "android-apk",
+          "org-pkgs",
+          "import-tree"
+        ],
+        "nixpkgs": [
+          "android-apk",
+          "org-pkgs",
+          "nixpkgs"
+        ],
+        "org-pkgs": [
+          "org-pkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797573768,
+        "narHash": "sha256-uJwyJ/04ta9Ee7Yg9HPdtIdhscwMIJuDesPPTEmbjJU=",
+        "owner": "external-systems",
+        "repo": "android-apk",
+        "rev": "46af904b022acc75144d5233dc9312f56b7d4d88",
+        "type": "github"
+      },
+      "original": {
+        "owner": "external-systems",
+        "repo": "android-apk",
+        "type": "github"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -455,11 +490,11 @@
         "whisper-dictation": "whisper-dictation"
       },
       "locked": {
-        "lastModified": 1797541820,
-        "narHash": "sha256-icYRrQYgKci1+H9r2/u0Mjz5d8sXc4cOtLjnovhM4LA=",
+        "lastModified": 1797575230,
+        "narHash": "sha256-Zd39fR137aod2LWKo/e3IDoC1LPMOwQVhAPyKbsLtqw=",
         "owner": "external-systems",
         "repo": "modules",
-        "rev": "5ac7b9d301338be7d343f8a7a516a26761ff9227",
+        "rev": "81fdb57ada8627c545b37df55e79d58d20a3f2f6",
         "type": "github"
       },
       "original": {
@@ -773,6 +808,7 @@
     },
     "root": {
       "inputs": {
+        "android-apk": "android-apk",
         "clan-core": "clan-core",
         "clanServices": "clanServices",
         "flake-parts": [

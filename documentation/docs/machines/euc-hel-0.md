@@ -38,6 +38,11 @@ reinstalled into this clan.
   `https://mdmesh.<org>`. It runs as containers behind nginx, with no
   backups. The first admin password is in
   `/var/lib/mdmesh/admin-password`, and `mdmesh-reset --yes` starts over.
+  nginx also serves the external-systems/android-apk demo APK from the
+  Nix store at `https://mdmesh.<org>/apks/android-apk-demo.apk`, with its
+  SHA-256 in `android-apk-demo.apk.sha256`, for the console's **Use a
+  link**. A new APK reaches it with `nix flake update android-apk` and a
+  deploy.
 - **Only here:**
     - Storage: the root on a thin LVM volume over NVMe RAID1 (array
       events to the journal), and the SATA ZFS mirror `zbulk` (monthly
