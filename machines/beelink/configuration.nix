@@ -81,6 +81,15 @@ in {
   # still catch corruption. Files that already exist keep CoW.
   systemd.tmpfiles.settings.nodatacow."/var/lib/postgresql".h.argument = "+C";
 
+  # The k8s VG's thin pool (disko.nix): LVM activates a thin pool only
+  # with thin_check, which NixOS puts in lvm.conf through boot.thin (the
+  # initrd part is unused: root is btrfs). dmeventd watches the pool and
+  # logs a warning as it fills.
+  services.lvm = {
+    boot.thin.enable = true;
+    dmeventd.enable = true;
+  };
+
   # Boot entries besides the default (KDE and Odoo, as configured above);
   # pick one in the boot menu, or switch a running system with
   # `sudo /run/current-system/specialisation/<name>/bin/switch-to-configuration test`
