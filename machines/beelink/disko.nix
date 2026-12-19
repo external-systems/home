@@ -75,8 +75,14 @@ in {
                 mountpoint = "/var/lib/postgresql";
                 inherit mountOptions;
               };
+              # Container images and layers, all rebuildable: Docker and
+              # rootful Podman (rootless Podman lives in @home).
               "@docker" = {
                 mountpoint = "/var/lib/docker";
+                inherit mountOptions;
+              };
+              "@containers" = {
+                mountpoint = "/var/lib/containers";
                 inherit mountOptions;
               };
             };

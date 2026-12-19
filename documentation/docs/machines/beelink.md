@@ -42,7 +42,8 @@ One 512 GB NVMe (`machines/beelink/disko.nix`):
 | root | rest | btrfs, label `root`, `compress=zstd:3,noatime` |
 
 btrfs subvolumes: `@root` (`/`), `@nix`, `@home`, `@log` (`/var/log`),
-`@postgresql` (Odoo's databases) and `@docker`. Each kind of data has its
+`@postgresql` (Odoo's databases), `@docker` and `@containers` (rootful
+Podman). Each kind of data has its
 own subvolume, so a root snapshot or rollback leaves the others alone. A
 monthly scrub checks every block's checksum. Changing this layout means
 wiping and reinstalling the machine.
