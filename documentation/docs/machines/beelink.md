@@ -45,7 +45,10 @@ btrfs subvolumes: `@root` (`/`), `@nix`, `@home`, `@log` (`/var/log`),
 `@postgresql` (Odoo's databases), `@docker`, `@containers` (rootful
 Podman), `@rancher` (k3s) and `@kubelet`. Each kind of data has its
 own subvolume, so a root snapshot or rollback leaves the others alone. A
-monthly scrub checks every block's checksum. Changing this layout means
+monthly scrub checks every block's checksum. `/var/lib/postgresql` is
+no-CoW (`chattr +C`, set at boot): no fragmentation from PostgreSQL's
+in-place writes, at the cost of btrfs checksums and compression there
+(PostgreSQL 18's own page checksums stay on). Changing this layout means
 wiping and reinstalling the machine.
 
 ## What is loaded

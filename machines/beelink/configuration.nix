@@ -72,6 +72,15 @@ in {
     fileSystems = ["/"];
   };
 
+  # PostgreSQL rewrites 8K pages in place and fsyncs often: on btrfs
+  # copy-on-write that fragments its files and slows every commit.
+  # No-CoW (+C) on the @postgresql subvolume's top directory, set at
+  # boot before PostgreSQL creates its data directory, is inherited by
+  # every file made under it. Those files lose btrfs checksums and
+  # compression; PostgreSQL 18's own page checksums (on by default)
+  # still catch corruption. Files that already exist keep CoW.
+  systemd.tmpfiles.settings.nodatacow."/var/lib/postgresql".h.argument = "+C";
+
   # Boot entries besides the default (KDE and Odoo, as configured above);
   # pick one in the boot menu, or switch a running system with
   # `sudo /run/current-system/specialisation/<name>/bin/switch-to-configuration test`
