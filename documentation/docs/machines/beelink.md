@@ -52,7 +52,9 @@ xfs, so they can be snapshotted, restored and cloned; LVM's `thin_check`
 monthly scrub checks every block's checksum. `/var/lib/postgresql` is
 no-CoW (`chattr +C`, set at boot): no fragmentation from PostgreSQL's
 in-place writes, at the cost of btrfs checksums and compression there
-(PostgreSQL 18's own page checksums stay on). Changing this layout means
+(PostgreSQL 18's own page checksums stay on). k3s's etcd directory
+(`/var/lib/rancher/k3s/server/db`) is no-CoW too, made before k3s first
+starts. Changing this layout means
 wiping and reinstalling the machine.
 
 ## What is loaded

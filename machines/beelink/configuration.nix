@@ -79,7 +79,16 @@ in {
   # every file made under it. Those files lose btrfs checksums and
   # compression; PostgreSQL 18's own page checksums (on by default)
   # still catch corruption. Files that already exist keep CoW.
-  systemd.tmpfiles.settings.nodatacow."/var/lib/postgresql".h.argument = "+C";
+  # k3s's embedded etcd (clanServices k3s, cluster-init) fsyncs its WAL
+  # on every write: the same no-CoW, made before k3s first starts so its
+  # database and WAL inherit it. The WAL keeps its own CRCs.
+  systemd.tmpfiles.settings.nodatacow = {
+    "/var/lib/postgresql".h.argument = "+C";
+    "/var/lib/rancher/k3s/server/db" = {
+      d.mode = "0700";
+      h.argument = "+C";
+    };
+  };
 
   # The k8s VG's thin pool (disko.nix): LVM activates a thin pool only
   # with thin_check, which NixOS puts in lvm.conf through boot.thin (the
