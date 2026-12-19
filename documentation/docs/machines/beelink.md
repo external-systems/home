@@ -8,6 +8,7 @@ A **shared developer mini PC** for **matt and netsa**: a Beelink SER
 | Tags | `pc` `dev` `netsa` `matt` |
 | Users | netsa (full developer profile), matt (netsa-lite) |
 | Network | Wi-Fi through NetworkManager (networking shim, `wifi` mode) |
+| Disk | 512 GB NVMe: 2G ESP, 16G swap, btrfs (`zstd:3`) |
 | Config | `machines/beelink/configuration.nix` |
 
 ## Boot entries
@@ -29,6 +30,22 @@ without a reboot (`server` ends the desktop session):
 sudo /run/current-system/specialisation/kde/bin/switch-to-configuration test
 sudo /run/booted-system/bin/switch-to-configuration test   # back to the boot entry
 ```
+
+## Disk
+
+One 512 GB NVMe (`machines/beelink/disko.nix`):
+
+| Partition | Size | Holds |
+| --- | --- | --- |
+| BIOS boot + ESP | 1M + 2G | grub, kernels and initrds (`/boot`) |
+| swap | 16G | disk swap behind zram, used only when zram is full |
+| root | rest | btrfs, label `root`, `compress=zstd:3,noatime` |
+
+btrfs subvolumes: `@root` (`/`), `@nix`, `@home`, `@log` (`/var/log`),
+`@postgresql` (Odoo's databases) and `@docker`. Each kind of data has its
+own subvolume, so a root snapshot or rollback leaves the others alone. A
+monthly scrub checks every block's checksum. Changing this layout means
+wiping and reinstalling the machine.
 
 ## What is loaded
 

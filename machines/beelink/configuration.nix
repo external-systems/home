@@ -55,13 +55,22 @@ in {
   # Compressed swap in RAM (zstd, up to half of it) for every boot entry:
   # Odoo, the desktop and large Nix evaluations together can exceed
   # 20 GiB, and without swap the kernel kills a process instead of
-  # slowing down. High swappiness suits zram (no disk behind it).
+  # slowing down. High swappiness suits zram. zram's priority (5) is
+  # above the disk swap partition's (-2, disko.nix), so the disk only
+  # takes what zram cannot hold.
   zramSwap = {
     enable = true;
     algorithm = "zstd";
     memoryPercent = 50;
   };
   boot.kernel.sysctl."vm.swappiness" = 180;
+
+  # btrfs checksums every block: a monthly scrub finds silent corruption
+  # while the data can still be restored.
+  services.btrfs.autoScrub = {
+    enable = true;
+    fileSystems = ["/"];
+  };
 
   # Boot entries besides the default (KDE and Odoo, as configured above);
   # pick one in the boot menu, or switch a running system with
