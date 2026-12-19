@@ -85,6 +85,16 @@ in {
                 mountpoint = "/var/lib/containers";
                 inherit mountOptions;
               };
+              # k3s: its containerd images, server database and agent
+              # state, and the kubelet's pod volumes.
+              "@rancher" = {
+                mountpoint = "/var/lib/rancher";
+                inherit mountOptions;
+              };
+              "@kubelet" = {
+                mountpoint = "/var/lib/kubelet";
+                inherit mountOptions;
+              };
             };
           };
         };
