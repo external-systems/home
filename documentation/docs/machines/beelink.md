@@ -8,6 +8,7 @@ A **shared developer mini PC** for **matt and netsa**: a Beelink SER
 | Tags | `pc` `dev` `netsa` `matt` |
 | Users | netsa (full developer profile), matt (netsa-lite) |
 | Network | Wi-Fi through NetworkManager (networking shim, `wifi` mode) |
+| Disk | 512 GB NVMe: 2G ESP, 16G swap, 250G LVM (Kubernetes volumes), btrfs (`zstd:3`) |
 | Config | `machines/beelink/configuration.nix` |
 
 ## Boot entries
@@ -29,6 +30,32 @@ without a reboot (`server` ends the desktop session):
 sudo /run/current-system/specialisation/kde/bin/switch-to-configuration test
 sudo /run/booted-system/bin/switch-to-configuration test   # back to the boot entry
 ```
+
+## Disk
+
+One 512 GB NVMe (`machines/beelink/disko.nix`):
+
+| Partition | Size | Holds |
+| --- | --- | --- |
+| BIOS boot + ESP | 1M + 2G | grub, kernels and initrds (`/boot`) |
+| swap | 16G | disk swap behind zram, used only when zram is full |
+| k8s | 250G | LVM volume group `k8s` with thin pool `pool0` (95% of it): Kubernetes volumes through TopoLVM |
+| root | rest | btrfs, label `root`, `compress=zstd:3,noatime` |
+
+btrfs subvolumes: `@root` (`/`), `@nix`, `@home`, `@log` (`/var/log`),
+`@postgresql` (Odoo's databases), `@docker`, `@containers` (rootful
+Podman), `@rancher` (k3s) and `@kubelet`. Each kind of data has its
+own subvolume, so a root snapshot or rollback leaves the others alone.
+Kubernetes volumes are thin LVs in `pool0`, each with its own ext4 or
+xfs, so they can be snapshotted, restored and cloned; LVM's `thin_check`
+(`services.lvm.boot.thin`) and dmeventd are on for the pool. A
+monthly scrub checks every block's checksum. `/var/lib/postgresql` is
+no-CoW (`chattr +C`, set at boot): no fragmentation from PostgreSQL's
+in-place writes, at the cost of btrfs checksums and compression there
+(PostgreSQL 18's own page checksums stay on). k3s's etcd directory
+(`/var/lib/rancher/k3s/server/db`) is no-CoW too, made before k3s first
+starts. Changing this layout means
+wiping and reinstalling the machine.
 
 ## What is loaded
 
