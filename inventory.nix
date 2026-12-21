@@ -124,11 +124,11 @@ in {
       };
     };
 
-    # --- Tailnet and binary cache (CI time) --- #
+    # --- Tailnet and binary cache --- #
     # Headscale on euc-hel-0, which joins its own tailnet tagged
-    # tag:cache (no var: the server makes its own key). GitHub runners
-    # join with an ephemeral tag:ci key (org secret HEADSCALE_CI_AUTHKEY)
-    # and reach the attic port and nothing else (clanServices D121). The
+    # tag:cache (no var: the server makes its own key). No GitHub runner
+    # joins: CI checks nothing and uses no cache, so the CI tag is off
+    # (ci.enable). The
     # PCs join as nodes of the `tailnet` user with the shared reusable key
     # in the var headscale-tailnet-authkey. Split DNS (D123): only
     # tail.<org> goes to MagicDNS, the PCs keep their LAN's DNS. The
@@ -151,6 +151,7 @@ in {
           tls.mode = "nginx";
           baseDomain = "tail.${secrets.domains.org}";
           overrideLocalDns = false;
+          ci.enable = false;
           restrictedTags = {
             "tag:infra-test".reach = ["tag:cache:8080"];
             # MDMesh-managed Android phones, joined with a reusable
@@ -167,13 +168,13 @@ in {
       };
     };
 
-    # attic on euc-hel-0, on tailscale0 only (clanServices D122): CI's
-    # merge-queue runs push, every run pulls. Caches `public` and
-    # `private`; tokens in the var attic-cache-tokens. The `dev` cache
-    # (D127): the PCs and euc-hel-0 push every new store path to it
-    # (watch-store), so what euc-hel-0 builds for one PC reaches the
-    # others; only they read it, never CI. The PCs' token is the shared
-    # var attic-cache-push (from attic-cache-tokens/dev); euc-hel-0 mints
+    # attic on euc-hel-0, on tailscale0 only (clanServices D122). One
+    # cache, `dev` (D127): the PCs and euc-hel-0 push every new store
+    # path to it (watch-store) and pull from it, so what one machine
+    # builds (and what euc-hel-0 builds for a PC) reaches the others.
+    # The caches `public` and `private` and their CI tokens are gone
+    # with the CI checks. The PCs' token is the shared var
+    # attic-cache-push (from attic-cache-tokens/dev); euc-hel-0 mints
     # its own.
     cache = {
       module = {
@@ -183,30 +184,17 @@ in {
       roles = {
         server.machines.euc-hel-0.settings = {
           url = "http://euc-hel-0.tail.${secrets.domains.org}:8080";
-          caches = {
-            public.public = true;
-            private.public = false;
-            dev = {
-              public = false;
-              everyClient = false;
-              # what came from upstream or from CI is not pushed again
-              upstreamKeyNames = ["cache.nixos.org-1" "cache-public-1" "cache-private-1"];
-            };
+          # everyClient = false: only the machines that push to it read it
+          # (the service refuses a push to a cache every client reads).
+          # What cache.nixos.org signs is not pushed again (the default
+          # upstreamKeyNames).
+          caches.dev = {
+            public = false;
+            everyClient = false;
           };
-          tokens = {
-            ci-public = {
-              pull = ["public"];
-              push = ["public"];
-            };
-            ci-private = {
-              pull = ["public" "private"];
-              push = ["private"];
-            };
-            pull-private.pull = ["public" "private"];
-            dev = {
-              pull = ["public" "private" "dev"];
-              push = ["dev"];
-            };
+          tokens.dev = {
+            pull = ["dev"];
+            push = ["dev"];
           };
         };
         client = {

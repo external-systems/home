@@ -15,8 +15,8 @@ external-systems/pkgs `documentation/docs/ci.md`.
 | --- | --- |
 | Headscale | `https://hs.<org>`: TLS from its own Let's Encrypt client (TLS-ALPN-01 on 443), DERP relay, STUN on 3478/udp |
 | MagicDNS | `<machine>.tail.<org>` |
-| attic | `http://euc-hel-0.tail.<org>:8080`, on `tailscale0` only; caches `dev` (the dev machines') and `public`, `private` (the old CI's, no writer any more) |
-| Who reaches the cache | tailnet users and tagged nodes; infrastructure's test machines (`tag:infra-test`) reach (as could `tag:ci`, unused since CI left the tailnet) port 8080 of `tag:cache` and nothing else |
+| attic | `http://euc-hel-0.tail.<org>:8080`, on `tailscale0` only; one cache, `dev` (what the dev machines build) |
+| Who reaches the cache | tailnet users and tagged nodes; infrastructure's test machines (`tag:infra-test`) reach port 8080 of `tag:cache` and nothing else |
 | Phones | MDMesh-managed Android phones, tagged `tag:phone`: they reach no node; tailnet users reach them |
 
 ## Bring-up
@@ -31,23 +31,20 @@ external-systems/pkgs `documentation/docs/ci.md`.
 4. **Deploy** from `main`: `clan machines update euc-hel-0`. Headscale
    gets its certificate on first start; euc-hel-0 joins its own tailnet
    tagged `tag:cache`; attic creates its caches with the var keys.
-5. **CI: nothing.** GitHub Actions no longer joins the tailnet or reads
-   the cache. The org variables and secrets of that path and each
-   repo's `cache-push` environment were deleted on 2026-12-21. The
-   `tag:ci` policy rule and the `ci-public`/`ci-private` tokens in
-   `inventory.nix` are still there and unused; retiring them (and the
-   `public` and `private` caches) is its own change with a deploy.
+5. **CI: nothing.** GitHub Actions does not join the tailnet or read
+   the cache: the CI tag is off (`ci.enable = false`), and the caches
+   `public` and `private` with their tokens were removed on
+   2026-12-21, with the org variables, secrets and `cache-push`
+   environments on GitHub.
 7. **PCs join** (every machine tagged `pc` is a `client` in `tailnet`
-   and `cache`). Two shared vars, set once on a branch (1Password):
+   and `cache`). One shared var, set once on a branch (1Password):
     - `headscale-tailnet-authkey/authkey`: a reusable key of the
       `tailnet` user, from euc-hel-0:
-      `headscale preauthkeys create --reusable --expiration 8760h --user 1`;
-    - `attic-cache-pull/token`:
-      `clan vars get euc-hel-0 attic-cache-tokens/pull-private`.
+      `headscale preauthkeys create --reusable --expiration 8760h --user 1`.
 
-   Set each with `clan vars set <pc> <generator>/<file>` (stdin), then
+   Set it with `clan vars set <pc> <generator>/<file>` (stdin), then
    `clan vars generate <m>` for every PC and euc-hel-0 so each can
-   decrypt them. euc-hel-0 is a `cache` client too: remote builds
+   decrypt it. euc-hel-0 is a `cache` client too: remote builds
    substitute what the dev machines already built.
    Deploy the PCs. Split DNS (`overrideLocalDns = false`): only
    `tail.<org>` goes to MagicDNS; LAN names keep working. A PC has one
@@ -79,19 +76,17 @@ external-systems/pkgs `documentation/docs/ci.md`.
 
 | Cache | Who pushes | Who reads |
 | --- | --- | --- |
-| `public`, `private` | CI only: merge-queue runs that ran the check, and `main`'s `cache-fill` when the queue reused a PR check (pkgs `ci.md`) | CI, the PCs, euc-hel-0 |
-| `dev` | the PCs and euc-hel-0 (`attic-cache-watch-store`: every new store path) | the PCs and euc-hel-0, never CI |
+| `dev` | the PCs and euc-hel-0 (`attic-cache-watch-store`: every new store path) | the PCs and euc-hel-0 |
 
 - What euc-hel-0 builds for one PC lands in `dev`, so the next PC
   substitutes it, even after euc-hel-0 collects its store.
-- Paths that came from cache.nixos.org, `public` or `private` are not
-  pushed again (`upstreamKeyNames`).
-- CI never reads `dev`, and no CI token can: euc-hel-0 is a trusted
-  remote builder, so any PC (or an agent on one) can put any path into
-  its store. attic trusts what a push token sends (Nix cannot check an
-  input-addressed path against its derivation); if CI read `dev`, one
-  bad path could turn a check green. The flow is one way: dev machines
-  read what CI pushed, CI never reads what they pushed.
+- Paths that came from cache.nixos.org are not pushed again
+  (`upstreamKeyNames`).
+- Only the dev machines read `dev`. euc-hel-0 is a trusted remote
+  builder, so any PC (or an agent on one) can put any path into its
+  store, and attic trusts what a push token sends (Nix cannot check an
+  input-addressed path against its derivation). Never let anything that
+  must not trust the dev machines read it.
 
 ## Headscale on the internet
 
@@ -118,11 +113,12 @@ NixOS firewall) and iptables (`hashlimit`, euc-hel-0 today). Joined nodes hold o
 - Cache: `systemctl status atticd attic-cache-caches`; data in
   `/var/lib/atticd` (the NVMe root). Objects unused for 30 days are
   collected every 12 hours.
-- A PC's cache: `nix config show substituters` lists the three attic
-  caches; Nix falls back to cache.nixos.org after 5 s when the tailnet
+- A PC's cache: `nix config show substituters` lists the attic
+  `dev` cache; Nix falls back to cache.nixos.org after 5 s when the tailnet
   is down.
 - The PCs' key expires after a year: make a new one and
   `clan vars set <pc> headscale-tailnet-authkey/authkey` on a branch
   (joined PCs stay joined).
 - Tokens expire after a year: `clan vars generate euc-hel-0 --regenerate --generator attic-cache-tokens`
-  on a branch, then hand them out again.
+  on a branch, then set the PCs' `attic-cache-push/token` from
+  `attic-cache-tokens/dev` again.

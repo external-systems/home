@@ -23,11 +23,11 @@ reinstalled into this clan.
 - **Headscale** (external-systems/clanServices `headscale`, server role):
   the fleet's tailnet at `hs.<org>`, behind nginx (loopback port 8085;
   STUN on 3478/udp stays direct). euc-hel-0 is also its first client, tagged `tag:cache`,
-  with a key it makes itself. GitHub runners no longer join (the
-  `tag:ci` rule is unused).
+  with a key it makes itself. No GitHub runner joins: the CI tag is
+  off.
 - **attic** (clanServices `attic`, server role): the org's Nix binary
   cache for the fleet, on port 8080 of `tailscale0` only
-  (`http://euc-hel-0.tail.<org>:8080`, caches `public` and `private`,
+  (`http://euc-hel-0.tail.<org>:8080`, one cache, `dev`,
   objects collected after 30 days). Details:
   [Tailnet and binary cache](../fleet/tailnet-cache.md).
 - **nginx** owns ports 80 and 443 for every public site here, each
