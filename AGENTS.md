@@ -19,8 +19,8 @@ literals in git.
 - `clanServices/`: `machine-type` (shared base + `pc`/`server` roles), `tags` (dev, gaming). `remote-builder` (nixbuild.net-style builds on euc-hel-0) comes from external-systems/clanServices (`clanServices` input).
 - `flake-parts/` (import-tree, no import list): `clan.nix` (inventory, specialArgs incl. `secrets`), `nixpkgs.nix` (`nixosModules.nixpkgs`: org overlay), `nixosModules/networking-shim.nix`, `packages.nix` (`clan-cli` re-export), `docs.nix` (`docs.*` settings), `formatter.nix` (sizelint excludes).
 - `devenv.yaml` + `devenv.lock` + `devenv.nix`: the shell (org shell from `org-pkgs/devenv`, plus `clan`, which loads `SOPS_AGE_KEY` from 1Password through varlock and `.env.schema` for that command only; there is no `.env`).
-- `flake-parts/clan-vars-check.nix`: `checks.clan-vars-present`, every machine's declared vars committed under `vars/` (CI); `check` and the `pre-push` git hook (`devenv.nix`) also run `clan vars check`.
-- Git hooks: the org shell's `fmt` on commit, plus `clan vars check` on push. A new worktree needs one `devenv shell -- true` before its first commit; never skip a hook.
+- `flake-parts/clan-vars-check.nix`: `checks.clan-vars-present`, every machine's declared vars committed under `vars/`; `check`, and with it the org `pre-push` hook, also runs `clan vars check`.
+- Git hooks: the org shell's `fmt` on commit and `check` on push (`check` includes `clan vars check`, from `org-pkgs/devenv/clan`). A new worktree needs one `devenv shell -- true` before its first commit; never skip a hook.
 - `documentation/`: MkDocs site (`docs/`) and reveal.js deck (`slides/slides.md`), built by `org-pkgs.flakeModules.docs`. `docs/machines/<machine>.md` says what each machine is and runs.
 - `sops/`, `vars/`: clan vars. Use the `clan` CLI; never hand-edit encrypted files.
 
@@ -47,6 +47,6 @@ literals in git.
 - No dev-only inputs: formatting and docs come from org-pkgs (nix-style skill).
 - kamrui-h1 and beelink are deployed: keep changes to their hardware, disks and users updatable in place (no wipe).
 - A change to a machine's tags, users or `configuration.nix`, or a new machine, updates its page in `documentation/docs/machines/` (and the table in `index.md`) in the same PR.
-- Work on a branch and open a PR. Never push to `main`.
+- Work on a branch and open a PR. Never push to `main`. Push with `push`, never bare `git push`: the check is local (the `pre-push` hook runs `check`; GitHub Actions checks nothing) and `push` posts the status `local / flake-check` a merge needs.
 - Never suggest running `clan vars generate` (or a `clan machines update` that would generate vars) on `main`: it commits there. Give the worktree steps above.
 - Secrets: the org standard (external-systems skill, `references/secrets.md`). Tooling secrets come from 1Password through varlock (`.env.schema`); never create a `.env` or print a secret. Machine secrets are clan vars.
