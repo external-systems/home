@@ -1,6 +1,6 @@
 # checks.clan-vars-present: every var each machine's generators declare is
-# committed under vars/, so a PR with missing vars cannot merge (CI runs
-# only `nix flake check`). Missing vars matter because clan's sops wiring
+# committed under vars/, so a branch with missing vars cannot be pushed (the
+# pre-push hook runs `check`). Missing vars matter because clan's sops wiring
 # skips them silently (clan-core generators-to-sops.nix filters on
 # pathExists): eval, build and CI pass, and the first `clan machines
 # update` generates them and commits them to whatever branch is checked

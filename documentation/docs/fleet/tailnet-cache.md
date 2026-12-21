@@ -1,8 +1,10 @@
 # Tailnet and binary cache (euc-hel-0)
 
 euc-hel-0 runs the fleet's Headscale and the org's Nix binary cache
-(attic). The cache exists to cut GitHub Actions time: CI pulls what it
-built before, and only merge-queue runs push. It is reached over the
+(attic). The cache serves the fleet: the dev machines push what they
+build to `dev` and every machine substitutes it, so a local `check`
+one machine ran is a cache hit for the next. GitHub Actions no longer
+uses it (it runs no check since 2026-12-21). It is reached over the
 tailnet only. `<org>` below is the org's zone, `secrets.domains.org`.
 Contracts: external-systems/clanServices
 `specs/headscale.md` (D102, D121, D124 to D126) and `specs/attic.md`
@@ -13,8 +15,8 @@ external-systems/pkgs `documentation/docs/ci.md`.
 | --- | --- |
 | Headscale | `https://hs.<org>`: TLS from its own Let's Encrypt client (TLS-ALPN-01 on 443), DERP relay, STUN on 3478/udp |
 | MagicDNS | `<machine>.tail.<org>` |
-| attic | `http://euc-hel-0.tail.<org>:8080`, on `tailscale0` only; caches `public`, `private` (CI's) and `dev` (the dev machines') |
-| Who reaches the cache | tailnet users and tagged nodes; CI runners (`tag:ci`) and infrastructure's test machines (`tag:infra-test`) reach port 8080 of `tag:cache` and nothing else |
+| attic | `http://euc-hel-0.tail.<org>:8080`, on `tailscale0` only; caches `dev` (the dev machines') and `public`, `private` (the old CI's, no writer any more) |
+| Who reaches the cache | tailnet users and tagged nodes; infrastructure's test machines (`tag:infra-test`) reach (as could `tag:ci`, unused since CI left the tailnet) port 8080 of `tag:cache` and nothing else |
 | Phones | MDMesh-managed Android phones, tagged `tag:phone`: they reach no node; tailnet users reach them |
 
 ## Bring-up
@@ -29,21 +31,12 @@ external-systems/pkgs `documentation/docs/ci.md`.
 4. **Deploy** from `main`: `clan machines update euc-hel-0`. Headscale
    gets its certificate on first start; euc-hel-0 joins its own tailnet
    tagged `tag:cache`; attic creates its caches with the var keys.
-5. **CI key:** on euc-hel-0,
-   `headscale users list` (the `tailnet` user's id), then
-   `headscale preauthkeys create --reusable --ephemeral --tags tag:ci --expiration 2160h --user <id>`.
-   Keep it in 1Password and set it as the org secret
-   `HEADSCALE_CI_AUTHKEY`.
-6. **CI tokens and keys** (pkgs `ci.md` has the full table):
-    - org variables `HEADSCALE_URL` (`https://hs.<org>`), `ATTIC_URL`
-      (`http://euc-hel-0.tail.<org>:8080`), `ATTIC_PUBLIC_KEYS`
-      (`clan vars get euc-hel-0 attic-cache-public-key/key.pub` and
-      `.../attic-cache-private-key/key.pub`, space-separated);
-    - org secret `ATTIC_PULL_TOKEN` (private repos):
-      `clan vars get euc-hel-0 attic-cache-tokens/pull-private`;
-    - each repo's `cache-push` environment secret `ATTIC_PUSH_TOKEN`:
-      `ci-public` for public repos without private inputs, `ci-private`
-      for the others.
+5. **CI: nothing.** GitHub Actions no longer joins the tailnet or reads
+   the cache. The org variables and secrets of that path and each
+   repo's `cache-push` environment were deleted on 2026-12-21. The
+   `tag:ci` policy rule and the `ci-public`/`ci-private` tokens in
+   `inventory.nix` are still there and unused; retiring them (and the
+   `public` and `private` caches) is its own change with a deploy.
 7. **PCs join** (every machine tagged `pc` is a `client` in `tailnet`
    and `cache`). Two shared vars, set once on a branch (1Password):
     - `headscale-tailnet-authkey/authkey`: a reusable key of the
@@ -55,7 +48,7 @@ external-systems/pkgs `documentation/docs/ci.md`.
    Set each with `clan vars set <pc> <generator>/<file>` (stdin), then
    `clan vars generate <m>` for every PC and euc-hel-0 so each can
    decrypt them. euc-hel-0 is a `cache` client too: remote builds
-   substitute what CI already built.
+   substitute what the dev machines already built.
    Deploy the PCs. Split DNS (`overrideLocalDns = false`): only
    `tail.<org>` goes to MagicDNS; LAN names keep working. A PC has one
    tailscaled: the Headscale tailnet replaces any other Tailscale login
@@ -120,8 +113,8 @@ NixOS firewall) and iptables (`hashlimit`, euc-hel-0 today). Joined nodes hold o
   from modules.
 - Push to `dev`: `systemctl status attic-cache-watch-store` (on a PC or
   euc-hel-0); it retries every 30 s while the tailnet is down.
-- Nodes: `headscale nodes list`. CI runners are ephemeral and leave by
-  themselves.
+- Nodes: `headscale nodes list`. infrastructure's test machines are
+  ephemeral and leave by themselves.
 - Cache: `systemctl status atticd attic-cache-caches`; data in
   `/var/lib/atticd` (the NVMe root). Objects unused for 30 days are
   collected every 12 hours.

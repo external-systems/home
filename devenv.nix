@@ -1,13 +1,9 @@
 # home's additions to the org shell (org-pkgs/devenv: fmt, check,
 # sync-locks, docs, slides, worktree) and the org clan shell
 # (org-pkgs/devenv/clan: `clan` with SOPS_AGE_KEY from 1Password through
-# varlock, `deploy [--switch]`, clan-cli, the clan vars check hook). The
+# varlock, `deploy [--switch]`, clan-cli, `clan vars check` as part of `check`). The
 # shell itself never holds a secret, and there is no .env.
 _: {
-  # `check` also runs `clan vars check` with the real binary: it needs
-  # no key.
-  org.check.extraCommands = [''"$DEVENV_STATE/clan-cli/bin/clan" vars check''];
-
   enterShell = ''
     # The `secrets` input is the private external-systems/secrets. nix
     # fetches github: inputs through the GitHub API, which ignores git's
