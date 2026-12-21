@@ -6,7 +6,7 @@
 # pkgs ("attribute 'bash' missing").
 inputs:
   org-pkgs:
-    url: github:external-systems/pkgs/7e8ff1c12d202728c40a6311c05f49513ce85bd2
+    url: github:external-systems/pkgs/d0dff79f755f918decb1a0d6073f5abed4998ccc
   nixpkgs:
     follows: org-pkgs/nixpkgs
   # The org shell's git hooks; devenv reads inputs from this file only.
@@ -16,3 +16,6 @@ imports:
   # The org shell: fmt, check, sync-locks, docs, slides; devenv up serves
   # docs and slides.
   - org-pkgs/devenv
+  # Clan repos: clan (sops key from 1Password), deploy [--switch],
+  # clan-cli build and completion, the clan vars check pre-push hook.
+  - org-pkgs/devenv/clan
