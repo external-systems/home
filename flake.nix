@@ -71,6 +71,9 @@
       imports = [
         # treefmt, docs and slides, lock-sync (checks, formatter, apps).
         inputs.org-pkgs.flakeModules.default
+        # packages.clan-cli at this flake's clan-core pin (org-pkgs: the
+        # org clan tooling; the devenv shell's `clan` runs it).
+        inputs.org-pkgs.flakeModules.clan
         inputs.clan-core.flakeModules.default
         (inputs.import-tree ./flake-parts)
       ];
