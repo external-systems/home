@@ -6,7 +6,7 @@
 # pkgs ("attribute 'bash' missing").
 inputs:
   org-pkgs:
-    url: github:external-systems/pkgs/d0dff79f755f918decb1a0d6073f5abed4998ccc
+    url: github:external-systems/pkgs/f3a684519dbbfd2b28a0118f7f36d29c4b9acef8
   nixpkgs:
     follows: org-pkgs/nixpkgs
   # The org shell's git hooks; devenv reads inputs from this file only.
