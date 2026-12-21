@@ -5,7 +5,8 @@ This repo holds machines, the clan inventory, users and home's own clan
 services only. Packages, overlays, nixpkgs and dev tooling come from
 external-systems/pkgs (`org-pkgs`); NixOS/home-manager modules from
 external-systems/modules; agent skills from external-systems/skills
-(through modules); addresses and deploy targets from the values flake
+(its own input here; modules follows it, so a skills change is `nix
+flake update skills` and a deploy, with no modules bump); addresses and deploy targets from the values flake
 (`secrets`: the private external-systems/secrets, pinned directly; nix
 needs a GitHub token to fetch it). Public repo: no secrets and no IP
 literals in git.

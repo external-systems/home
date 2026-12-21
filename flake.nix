@@ -23,9 +23,22 @@
     };
 
     # NixOS and home-manager modules (hostSpec.* / homeSpec.*). Brings
-    # home-manager, plasma-manager, jovian and external-systems/skills.
+    # home-manager, plasma-manager and jovian. Its skills input follows
+    # ours (below), so a skills change needs no modules bump.
     modules = {
       url = "github:external-systems/modules";
+      inputs = {
+        org-pkgs.follows = "org-pkgs";
+        skills.follows = "skills";
+      };
+    };
+
+    # Agent skills and the org ground rules: modules' homeModules.agents
+    # builds each user's skills tree from this revision. A skills change
+    # reaches the machines with `nix flake update skills` here and a
+    # deploy.
+    skills = {
+      url = "github:external-systems/skills";
       inputs.org-pkgs.follows = "org-pkgs";
     };
 

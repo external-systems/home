@@ -485,7 +485,9 @@
           "org-pkgs"
         ],
         "plasma-manager": "plasma-manager",
-        "skills": "skills",
+        "skills": [
+          "skills"
+        ],
         "steam-config-nix": "steam-config-nix",
         "whisper-dictation": "whisper-dictation"
       },
@@ -825,7 +827,8 @@
           "nixpkgs"
         ],
         "org-pkgs": "org-pkgs",
-        "secrets": "secrets"
+        "secrets": "secrets",
+        "skills": "skills"
       }
     },
     "secrets": {
@@ -862,19 +865,16 @@
     "skills": {
       "inputs": {
         "flake-parts": [
-          "modules",
           "skills",
           "org-pkgs",
           "flake-parts"
         ],
         "nixpkgs": [
-          "modules",
           "skills",
           "org-pkgs",
           "nixpkgs"
         ],
         "org-pkgs": [
-          "modules",
           "org-pkgs"
         ],
         "skills-anthropic": "skills-anthropic",
@@ -887,11 +887,11 @@
         "skills-terraform": "skills-terraform"
       },
       "locked": {
-        "lastModified": 1797886980,
-        "narHash": "sha256-xIrZRFkxj9TTg3j2ETPYiECjPbxx6i2Q7z6Om0jLRj4=",
+        "lastModified": 1797896552,
+        "narHash": "sha256-jYx/C3xLFYFj7xWqP4D5fr+xL28VLK1A3CsbL0Mm3lA=",
         "owner": "external-systems",
         "repo": "skills",
-        "rev": "4554e06fb238c62a51ee7121eed89b79d484e21b",
+        "rev": "70b4beb025fb1e50f203e187603aa5e8c38d1528",
         "type": "github"
       },
       "original": {
