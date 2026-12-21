@@ -209,7 +209,10 @@
       # Private stays. infrastructure-test holds admin-ssh, the infra clan's
       # root key for its test machines (one vault per environment,
       # external-systems/infrastructure D41; add infrastructure-mgmt here
-      # once that vault exists). A vault renamed in 1Password must be
+      # once that vault exists). Hetzner, in the Netsam.com LLC account,
+      # holds "Hetzner - Netsam LLC", the root key of
+      # external-systems/hetzner-infrastructure's machines; a vault of
+      # another account needs its `account`. A vault renamed in 1Password must be
       # renamed here too, or the agent stops offering its keys. ssh reaches the agent through /etc/ssh/ssh_config
       # (modules' onepassword sshAgent).
       xdg.configFile."1Password/ssh/agent.toml".text = ''
@@ -218,12 +221,23 @@
 
         [[ssh-keys]]
         vault = "infrastructure-test"
+
+        [[ssh-keys]]
+        vault = "Hetzner"
+        account = "Netsam.com LLC"
       '';
       # The public half of admin-ssh (1Password, vault infrastructure-test), so ssh
       # can ask the agent for that one key.
-      home.file.".ssh/infrastructure-admin.pub".text = ''
-        ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIISQ7Pk9MXpD3ygKORPdmwA0YjaVoxU/u3LPksh6JBc6 admin-ssh
-      '';
+      home.file = {
+        ".ssh/infrastructure-admin.pub".text = ''
+          ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIISQ7Pk9MXpD3ygKORPdmwA0YjaVoxU/u3LPksh6JBc6 admin-ssh
+        '';
+        # The public half of "Hetzner - Netsam LLC" (vault Hetzner), the
+        # same as hetzner-infrastructure's keys/admin.pub.
+        ".ssh/netsam-admin.pub".text = ''
+          ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG5Fq2L1bdgaAiPMkL3OdsF48R1xaXKnY/8OukbPG+kI Hetzner - Netsam LLC
+        '';
+      };
       programs = {
         # Personal aliases (modules' shell module ships none of these).
         bash.shellAliases = {
@@ -237,10 +251,21 @@
         # The infra clan's machines (external-systems/infrastructure): offer
         # only admin-ssh. The 1Password agent holds more keys than sshd's
         # MaxAuthTries (6), and admin-ssh may come last.
-        ssh.settings."*.infra.external.systems" = {
-          User = "root";
-          IdentityFile = "~/.ssh/infrastructure-admin.pub";
-          IdentitiesOnly = true;
+        ssh.settings = {
+          "*.infra.external.systems" = {
+            User = "root";
+            IdentityFile = "~/.ssh/infrastructure-admin.pub";
+            IdentitiesOnly = true;
+          };
+          # Netsam's machines (external-systems/hetzner-infrastructure) by
+          # name, bare or as a tailnet name (netsam-prod-fsn1-mng-0,
+          # netsam-prod-fsn1-mng-0.<tailnet>): offer only their key.
+          # Addresses stay in that repo; its `deploy` pins the key itself.
+          "netsam-*" = {
+            User = "root";
+            IdentityFile = "~/.ssh/netsam-admin.pub";
+            IdentitiesOnly = true;
+          };
         };
       };
       # Home Options. Personal tools only: the shared dev apps come from
