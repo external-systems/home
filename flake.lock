@@ -703,11 +703,11 @@
         "zen-browser": "zen-browser"
       },
       "locked": {
-        "lastModified": 1797901201,
-        "narHash": "sha256-Y9BTpfSQo9gKJk0r074ZVDKgZFq0yONh2EXa2OF3rIE=",
+        "lastModified": 1797913437,
+        "narHash": "sha256-SPUo8XxrA98w1VA5xR92wR2DlJrmw6wB6riySupOB/4=",
         "owner": "external-systems",
         "repo": "pkgs",
-        "rev": "e47ac3083711a8678f4fc96aea517f5b7914d5e3",
+        "rev": "0f9fc53469d858b7755697020035195550031e09",
         "type": "github"
       },
       "original": {
@@ -887,11 +887,11 @@
         "skills-terraform": "skills-terraform"
       },
       "locked": {
-        "lastModified": 1797911770,
-        "narHash": "sha256-EJM1xUHQzCeL8UklvQxegN8xlEjVIjZ4cI/2mLZ/Hew=",
+        "lastModified": 1797913429,
+        "narHash": "sha256-hNar0wFGawxtsAAn8OLtrnNEPn2I+HDaxxWiypkyHgM=",
         "owner": "external-systems",
         "repo": "skills",
-        "rev": "85faf918cb79d149bddfeb33ca1650ffb64e5be7",
+        "rev": "2ded155741ff1e3d8469e5698e73d1d738a96b36",
         "type": "github"
       },
       "original": {
