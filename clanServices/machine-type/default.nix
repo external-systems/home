@@ -41,6 +41,7 @@
       inputs.modules.nixosModules.default
       self.nixosModules.nixpkgs
       self.nixosModules.networking-shim
+      self.nixosModules.deploy-address
     ];
 
     config = {

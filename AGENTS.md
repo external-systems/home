@@ -13,7 +13,8 @@ literals in git.
 
 ## Layout
 - `flake.nix`: inputs (all follow `org-pkgs` where they can) and the imports (`org-pkgs.flakeModules.default`: treefmt, docs and slides, lock-sync).
-- `inventory.nix`: machines, tags, service instances. Deploy targets come from `secrets.hosts.<machine>.targetHost`.
+- `inventory.nix`: machines, tags, service instances. No machine sets `deploy.targetHost`: the clan CLI and `deploy` reach a machine over a clan network (the tailnet, priority 2500; `internet` for euc-hel-0, 2000) and fall back to `clan.core.networking.targetHost`.
+- `flake-parts/nixosModules/deploy-address.nix`: that fallback, from the values flake: the machine's fixed address in the private home-LAN prefix (`hosts.<m>.addresses.lan-fixed`, put on the default-route link next to the router's addresses), else `hosts.<m>.targetHost`. `flake-parts/clan-exports-check.nix`: `checks.clan-exports-strict-eval`, every export the clan CLI reads evaluates.
 - `users/<user>/default.nix`: one file per user with the NixOS account and its home-manager profile (`home-manager.users.<user>`), wired by the `users` instances in `inventory.nix`.
 - `users/shared/`: home-manager modules two or more users share (one package list each), imported by those users' profiles. User preferences go here; machine traits are tags.
 - `machines/<name>/`: `configuration.nix` (incl. networking, see below), `disko.nix` (install-time truth: editing it means a wipe), `facter.json` (hardware scan). `inventory.json` is clan-managed.

@@ -1,6 +1,13 @@
-# Clan inventory. The clan domain, deploy targets and builder addresses
-# come from the values flake (`secrets`, the private external-systems/secrets; see
-# flake.nix).
+# Clan inventory. The clan domain, addresses and builder addresses come
+# from the values flake (`secrets`, the private external-systems/secrets;
+# see flake.nix).
+#
+# No machine has `deploy.targetHost` here: the clan CLI would use it
+# before anything else. It reaches a machine over a clan network, highest
+# priority first: the tailnet (instance `tailnet`, 2500), then `internet`
+# (2000, euc-hel-0). The last try is the machine's
+# clan.core.networking.targetHost (nixosModules.deploy-address): its
+# fixed address on the home LAN, or the address from `secrets`.
 {
   lib,
   secrets,
@@ -20,32 +27,26 @@ in {
   machines = {
     # Andrew's PCs
     nixos = {
-      deploy.targetHost = hosts.nixos.targetHost;
       tags = ["pc" "dev" "gaming" "netsa" "wife"];
     };
     kamrui-h1 = {
-      deploy.targetHost = hosts.kamrui-h1.targetHost;
       tags = ["pc" "dev" "gaming" "netsa" "wife"];
     };
     ghost = {
-      deploy.targetHost = hosts.ghost.targetHost;
       tags = ["pc" "dev" "netsa"];
     };
     # Wife's PCs
     hp-notebook = {
-      deploy.targetHost = hosts.hp-notebook.targetHost;
       tags = ["pc" "wife"];
     };
     # Shared PCs
     beelink = {
-      deploy.targetHost = hosts.beelink.targetHost;
       tags = ["pc" "dev" "netsa" "matt"];
     };
 
     # Servers
     # Hetzner Robot (Xeon W-2295): remote builder and CI build box.
     euc-hel-0 = {
-      deploy.targetHost = hosts.euc-hel-0.targetHost;
       tags = ["server"];
     };
   };
@@ -258,5 +259,13 @@ in {
     };
 
     trusted-nix-caches.roles.default.tags.all = {};
+
+    # euc-hel-0 is on the internet: the clan CLI reaches it at its public
+    # address when the tailnet does not answer (clan-core `internet`,
+    # priority 2000, below the tailnet's 2500).
+    internet.roles.default.machines.euc-hel-0.settings = {
+      host = lib.last (lib.splitString "@" hosts.euc-hel-0.targetHost);
+      inherit (hosts.euc-hel-0.ssh) user port;
+    };
   };
 }
