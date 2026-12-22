@@ -87,7 +87,14 @@
           # right upstream; Anthropic keeps the default api.anthropic.com.
           headroom = {
             enable = true;
-            proxy.openaiApiUrl = "https://api.kimi.ai/coding/v1";
+            proxy = {
+              openaiApiUrl = "https://api.kimi.ai/coding/v1";
+              # Nothing lossy: headroom protects Read by default but not
+              # Bash, and its ML compressor (Kompress) dropped words from
+              # files an agent read with cat or grep. Only format-native
+              # lossless compaction stays.
+              extraArgs = ["--protect-tool-results" "Bash" "--disable-kompress" "--disable-kompress-fallback" "--lossless"];
+            };
           };
           plasma-manager.enable = true;
           docker.enable = true;
