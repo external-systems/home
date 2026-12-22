@@ -21,8 +21,35 @@ holds the same shape with placeholder values; secrets checks itself
 against it.
 
 Machine modules get the tree as the `secrets` module argument
-(`clan.specialArgs`, `flake-parts/clan.nix`); the inventory reads deploy
-targets from `secrets.hosts.<machine>.targetHost`.
+(`clan.specialArgs`, `flake-parts/clan.nix`).
+
+## How a machine is reached
+
+The inventory sets no `deploy.targetHost`: the clan CLI would use it
+before anything else. `clan ssh`, `clan machines update` and `deploy`
+try, in this order:
+
+| Order | What | Which machines |
+| --- | --- | --- |
+| 1 | The tailnet (clan network, priority 2500): `<machine>.tail.<org>` | every machine on the tailnet |
+| 2 | `internet` (priority 2000): the public address | euc-hel-0 |
+| 3 | `clan.core.networking.targetHost`: the fixed address on the home LAN | the home PCs |
+| 3 | `clan.core.networking.targetHost`: `secrets.hosts.<machine>.targetHost` | euc-hel-0 |
+
+- **The fixed address** is `secrets.hosts.<machine>.addresses.lan-fixed`,
+  in a private IPv6 prefix the home machines share
+  (`secrets.networks.home-private`). It does not change when the
+  provider's prefix or a DHCP lease does.
+- **Where it sits:** on the machine's default-route link (the built-in
+  port, a USB dongle or the Wi-Fi), next to the addresses the router
+  hands out. `lan-fixed-address.service` places it at boot and at every
+  deploy; a NetworkManager dispatcher script places it again when a link
+  changes. `flake-parts/nixosModules/deploy-address.nix`.
+- **Who reaches it:** only machines that hold an address in the same
+  prefix, on the same LAN. The router does not know the prefix.
+- **Off the home LAN and off the tailnet** a PC is not reachable.
+- `checks.clan-exports-strict-eval` evaluates every export the clan CLI
+  reads, so a broken export fails `check`, not a deploy.
 
 ## The networking shim
 
