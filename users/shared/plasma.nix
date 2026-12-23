@@ -6,35 +6,76 @@
 # Everything set here is written again at every login: a shortcut changed
 # in System Settings comes back, and the panel layout is rebuilt from this
 # file (hand edits to the panel are lost). What is not set here stays
-# editable. Per user, never shared: the pinned apps
-# (shared.plasma.launchers) and the wallpaper
-# (programs.plasma.workspace.wallpaper).
+# editable. The panel pins a few apps for everyone, then each user's own
+# (shared.plasma.launchers), then Steam in a boot entry that has it. The
+# wallpaper is per user (programs.plasma.workspace.wallpaper).
 {
   config,
   lib,
   pkgs,
+  osConfig,
   ...
 }: let
   cfg = config.shared.plasma;
+  # Every user's pins: the shared apps, the user's own, then Steam where
+  # the booted entry has it (kamrui-h1's "steam" entry is a configuration
+  # of its own, so the pin comes and goes with the entry).
+  launchers =
+    [
+      "applications:zen.desktop"
+      "applications:com.onepassword.OnePassword.desktop"
+      "applications:systemsettings.desktop"
+    ]
+    ++ cfg.launchers
+    ++ lib.optional osConfig.programs.steam.enable "applications:steam.desktop";
+  # 0 is no limit: redraw on every sample of KDE's daemon (ksystemstats,
+  # every 500 ms, fixed in its code). A limit of 500 would drop each sample
+  # that comes a moment early and show some a second apart.
+  updateRateLimit = 0;
+  hasSwap = osConfig.zramSwap.enable || osConfig.swapDevices != [];
   # One panel system monitor (a KDE preset applet); sensor ids are Plasma's.
   monitor = name: title: chartFace: sensors: colors: {
     name = "org.kde.plasma.systemmonitor.${name}";
     config = {
-      Appearance = {inherit title chartFace;};
+      Appearance = {
+        inherit title chartFace updateRateLimit;
+      };
       Sensors.highPrioritySensorIds = builtins.toJSON sensors;
       SensorColors = colors;
     };
   };
+  # Swap in use (zram and disk together), drawn like the CPU ring. KDE has
+  # no swap preset, so this is the plain applet with what a preset sets.
+  swapMonitor = {
+    name = "org.kde.plasma.systemmonitor";
+    config = {
+      Appearance = {
+        inherit updateRateLimit;
+        title = "Swap Usage";
+        chartFace = "org.kde.ksysguard.piechart";
+      };
+      Sensors = {
+        highPrioritySensorIds = builtins.toJSON ["memory/swap/usedPercent"];
+        totalSensors = builtins.toJSON ["memory/swap/usedPercent"];
+        lowPrioritySensorIds = builtins.toJSON ["memory/swap/used" "memory/swap/total"];
+      };
+      SensorColors."memory/swap/usedPercent" = "0,200,120";
+      "org.kde.ksysguard.piechart/General" = {
+        rangeAuto = false;
+        rangeFrom = 0;
+        rangeTo = 100;
+      };
+    };
+  };
 in {
   options.shared.plasma.launchers = lib.mkOption {
-    type = with lib.types; nullOr (listOf str);
-    default = null;
+    type = with lib.types; listOf str;
+    default = [];
     example = ["applications:com.mitchellh.ghostty.desktop"];
     description = ''
-      This user's apps pinned to the panel's task manager, as
-      applications:<desktop file id>. Never shared: each user sets their
-      own. null leaves the pins to the user (pinned by hand), but a change
-      to the panel in this file rebuilds it with KDE's default pins.
+      This user's own apps on the panel's task manager, as
+      applications:<desktop file id>, after the ones pinned for everyone.
+      Apps pinned by hand are lost when the panel is rebuilt.
     '';
   };
 
@@ -142,7 +183,7 @@ in {
         screen = "all";
         floating = true;
         height = 50;
-        widgets = [
+        widgets = lib.flatten [
           "org.kde.plasma.kickoff"
           {
             name = "org.kde.plasma.pager";
@@ -155,9 +196,7 @@ in {
           }
           {
             name = "org.kde.plasma.icontasks";
-            config = lib.mkIf (cfg.launchers != null) {
-              General.launchers = lib.concatStringsSep "," cfg.launchers;
-            };
+            config.General.launchers = lib.concatStringsSep "," launchers;
           }
           (monitor "diskusage" "Disk Usage" "org.kde.ksysguard.horizontalbars" ["disk/all/usedPercent"] {
             "disk/all/usedPercent" = "170,0,255";
@@ -172,6 +211,7 @@ in {
           (monitor "memory" "Memory Usage" "org.kde.ksysguard.piechart" ["memory/physical/used"] {
             "memory/physical/used" = "255,170,0";
           })
+          (lib.optional hasSwap swapMonitor)
           "org.kde.plasma.marginsseparator"
           "org.kde.plasma.systemtray"
           "org.kde.plasma.digitalclock"

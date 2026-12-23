@@ -126,6 +126,11 @@
           };
         };
       };
+      # matt's own pinned apps, after everyone's (users/shared/plasma.nix).
+      shared.plasma.launchers = [
+        "applications:com.anthropic.Claude.desktop"
+        "applications:chromium-browser.desktop"
+      ];
       # Matt-only apps (Microsoft ones and Chromium); the rest is shared with netsa
       # (users/shared/office.nix).
       home.packages = with pkgs; [

@@ -37,6 +37,13 @@
         };
       };
 
+      # wife's own pinned apps, after everyone's (users/shared/plasma.nix).
+      shared.plasma.launchers = [
+        "applications:discord.desktop"
+        "applications:spotify.desktop"
+        "applications:org.prismlauncher.PrismLauncher.desktop"
+      ];
+
       # # Home Options
       # home.packages = with pkgs; [
       # ];
