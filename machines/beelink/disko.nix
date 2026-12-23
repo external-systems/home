@@ -7,7 +7,20 @@ let
     "compress=zstd:3"
     "noatime"
   ];
+  # The btrfs filesystem's UUID, fixed so the panel's disk monitor (keyed
+  # by UUID) still finds it after a reinstall.
+  rootUuid = "b263d52b-8954-4a81-8004-35604d34c0a2";
 in {
+  # Only btrfs: KDE cannot read the usage of the k8s LVM partition, which
+  # also breaks its "all disks" sum (flake-parts/nixosModules/disk-monitor.nix).
+  # `sudo lvs k8s` shows how full the Kubernetes pool is.
+  hostSpec.desktop.diskMonitor = [
+    {
+      uuid = rootUuid;
+      label = "System";
+    }
+  ];
+
   # 512 GB NVMe, 20 GiB RAM: 250G of LVM for Kubernetes volumes, the
   # rest (about 209G) btrfs for the host. Subvolumes split host data by
   # lifecycle: the rebuildable store, users' files, logs and service
@@ -74,6 +87,7 @@ in {
               extraArgs = [
                 "--force"
                 "--label root"
+                "--uuid ${rootUuid}"
               ];
               subvolumes = {
                 "@root" = {

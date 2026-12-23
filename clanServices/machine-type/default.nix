@@ -42,6 +42,7 @@
       self.nixosModules.nixpkgs
       self.nixosModules.networking-shim
       self.nixosModules.deploy-address
+      self.nixosModules.disk-monitor
     ];
 
     config = {

@@ -44,6 +44,30 @@
       SensorColors = colors;
     };
   };
+  # Disk usage: a bar per filesystem the machine names
+  # (hostSpec.desktop.diskMonitor), else one for all disks together.
+  disks =
+    if osConfig.hostSpec.desktop.diskMonitor == []
+    then [
+      {
+        uuid = "all";
+        label = "All disks";
+        color = "170,0,255";
+      }
+    ]
+    else osConfig.hostSpec.desktop.diskMonitor;
+  diskSensors = sensor: map (disk: "disk/${disk.uuid}/${sensor}") disks;
+  perDisk = value: lib.listToAttrs (map (disk: lib.nameValuePair "disk/${disk.uuid}/usedPercent" (value disk)) disks);
+  diskMonitor = lib.recursiveUpdate (monitor "diskusage" "Disk Usage" "org.kde.ksysguard.horizontalbars" (diskSensors "usedPercent") (perDisk (disk: disk.color))) {
+    config = {
+      SensorLabels = perDisk (disk: disk.label);
+      Sensors = {
+        # The tooltip's value, and the text lines of the popup.
+        totalSensors = builtins.toJSON [(lib.head (diskSensors "usedPercent"))];
+        lowPrioritySensorIds = builtins.toJSON (diskSensors "used" ++ diskSensors "total");
+      };
+    };
+  };
   # Swap in use (zram and disk together), drawn like the CPU ring. KDE has
   # no swap preset, so this is the plain applet with what a preset sets.
   swapMonitor = {
@@ -198,9 +222,7 @@ in {
             name = "org.kde.plasma.icontasks";
             config.General.launchers = lib.concatStringsSep "," launchers;
           }
-          (monitor "diskusage" "Disk Usage" "org.kde.ksysguard.horizontalbars" ["disk/all/usedPercent"] {
-            "disk/all/usedPercent" = "170,0,255";
-          })
+          diskMonitor
           (monitor "net" "Network Speed" "org.kde.ksysguard.linechart" ["network/all/download" "network/all/upload"] {
             "network/all/download" = "61,174,233";
             "network/all/upload" = "233,120,61";
