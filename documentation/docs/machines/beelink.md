@@ -62,8 +62,4 @@ this layout means wiping and reinstalling the machine.
   (netsa: Claude Code, pi, kimi, opencode; matt: Claude Code and pi),
   the headroom proxy, Docker, VSCodium and Ghostty.
 - **Only here:**
-    - The panel's disk monitor shows the btrfs filesystem only
-      (`hostSpec.desktop.diskMonitor`, set in `disko.nix`): KDE cannot
-      read the Kubernetes LVM pool. `sudo lvs k8s` shows how full that is
-      (`Data%`).
     - A 128 MiB socket buffer ceiling (network tuning).

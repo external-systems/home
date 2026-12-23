@@ -44,30 +44,15 @@
       SensorColors = colors;
     };
   };
-  # Disk usage: a bar per filesystem the machine names
-  # (hostSpec.desktop.diskMonitor), else one for all disks together.
-  disks =
-    if osConfig.hostSpec.desktop.diskMonitor == []
-    then [
-      {
-        uuid = "all";
-        label = "All disks";
-        color = "170,0,255";
-      }
-    ]
-    else osConfig.hostSpec.desktop.diskMonitor;
-  diskSensors = sensor: map (disk: "disk/${disk.uuid}/${sensor}") disks;
-  perDisk = value: lib.listToAttrs (map (disk: lib.nameValuePair "disk/${disk.uuid}/usedPercent" (value disk)) disks);
-  diskMonitor = lib.recursiveUpdate (monitor "diskusage" "Disk Usage" "org.kde.ksysguard.horizontalbars" (diskSensors "usedPercent") (perDisk (disk: disk.color))) {
-    config = {
-      SensorLabels = perDisk (disk: disk.label);
-      Sensors = {
-        # The tooltip's value, and the text lines of the popup.
-        totalSensors = builtins.toJSON [(lib.head (diskSensors "usedPercent"))];
-        lowPrioritySensorIds = builtins.toJSON (diskSensors "used" ++ diskSensors "total");
-      };
-    };
-  };
+  # The machine's data filesystems, from its disko layout (fileSystems):
+  # one per device, by its shortest mount point, without /boot. The disk
+  # monitor shows a bar for each.
+  diskMounts = let
+    data = lib.filterAttrs (_: fs: lib.elem fs.fsType ["btrfs" "ext4" "f2fs" "xfs"]) osConfig.fileSystems;
+    shortest = mounts: lib.head (lib.sort (a: b: lib.stringLength a < lib.stringLength b) mounts);
+  in
+    lib.sort lib.lessThan (map shortest (lib.attrValues (lib.groupBy (mount: data.${mount}.device) (lib.attrNames data))));
+  diskColors = ["170,0,255" "61,174,233" "233,120,61" "0,200,120"];
   # Swap in use (zram and disk together), drawn like the CPU ring. KDE has
   # no swap preset, so this is the plain applet with what a preset sets.
   swapMonitor = {
@@ -104,6 +89,57 @@ in {
   };
 
   config.programs.plasma = {
+    # Points the disk monitor at diskMounts. KDE keys its disk sensors by
+    # filesystem UUID, which exists only once a disk is formatted, so it is
+    # looked up at login: nothing to configure per machine or after a
+    # reinstall. The "all disks" sensor in the panel below is the fallback;
+    # it has no value on a machine with an LVM or LUKS partition, which
+    # KDE's daemon lists with a size but no usage. Runs after the panel
+    # script (priority 2), which restarts plasmashell when it rebuilt the
+    # panel; at any other login it writes the values already there.
+    startup.startupScript.disk-monitor = {
+      priority = 3;
+      runAlways = true;
+      text = ''
+        disks=""
+        add() {
+          uuid=$(${lib.getExe' pkgs.util-linux "findmnt"} --noheadings --first-only --output UUID --mountpoint "$1")
+          if [ -n "$uuid" ]; then
+            disks="$disks{uuid: \"$uuid\", label: \"$2\", color: \"$3\"},"
+          fi
+        }
+        ${lib.concatImapStringsSep "\n" (i: mount:
+          lib.escapeShellArgs [
+            "add"
+            mount
+            (
+              if mount == "/"
+              then "System"
+              else mount
+            )
+            (lib.elemAt diskColors (lib.mod (i - 1) (lib.length diskColors)))
+          ])
+        diskMounts}
+        if [ -n "$disks" ]; then
+          qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
+            const disks = [$disks];
+            const sensor = (disk, name) => 'disk/' + disk.uuid + '/' + name;
+            const used = disks.map((disk) => sensor(disk, 'usedPercent'));
+            panels().forEach((panel) => panel.widgets('org.kde.plasma.systemmonitor.diskusage').forEach((widget) => {
+              widget.currentConfigGroup = ['Sensors'];
+              widget.writeConfig('highPrioritySensorIds', JSON.stringify(used));
+              widget.writeConfig('totalSensors', JSON.stringify([used[0]]));
+              widget.writeConfig('lowPrioritySensorIds', JSON.stringify(disks.map((disk) => sensor(disk, 'used')).concat(disks.map((disk) => sensor(disk, 'total')))));
+              widget.currentConfigGroup = ['SensorLabels'];
+              disks.forEach((disk) => widget.writeConfig(sensor(disk, 'usedPercent'), disk.label));
+              widget.currentConfigGroup = ['SensorColors'];
+              disks.forEach((disk) => widget.writeConfig(sensor(disk, 'usedPercent'), disk.color));
+            }));
+          "
+        fi
+      '';
+    };
+
     # Default wallpaper; a user's profile sets its own to override it.
     workspace.wallpaper = lib.mkDefault "${pkgs.kdePackages.plasma-workspace-wallpapers}/share/wallpapers/Mountain/";
 
@@ -222,7 +258,9 @@ in {
             name = "org.kde.plasma.icontasks";
             config.General.launchers = lib.concatStringsSep "," launchers;
           }
-          diskMonitor
+          (monitor "diskusage" "Disk Usage" "org.kde.ksysguard.horizontalbars" ["disk/all/usedPercent"] {
+            "disk/all/usedPercent" = "170,0,255";
+          })
           (monitor "net" "Network Speed" "org.kde.ksysguard.linechart" ["network/all/download" "network/all/upload"] {
             "network/all/download" = "61,174,233";
             "network/all/upload" = "233,120,61";
