@@ -22,9 +22,9 @@
   # of its own, so the pin comes and goes with the entry).
   launchers =
     [
-      "applications:zen.desktop"
-      "applications:com.onepassword.OnePassword.desktop"
       "applications:systemsettings.desktop"
+      "applications:com.onepassword.OnePassword.desktop"
+      "applications:zen.desktop"
     ]
     ++ cfg.launchers
     ++ lib.optional osConfig.programs.steam.enable "applications:steam.desktop";

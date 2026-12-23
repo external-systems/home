@@ -126,10 +126,12 @@
           };
         };
       };
-      # matt's own pinned apps, after everyone's (users/shared/plasma.nix).
+      # matt's own pinned apps, after everyone's (users/shared/plasma.nix);
+      # browsers first, next to Zen.
       shared.plasma.launchers = [
-        "applications:com.anthropic.Claude.desktop"
+        "applications:firefox.desktop"
         "applications:chromium-browser.desktop"
+        "applications:com.anthropic.Claude.desktop"
       ];
       # Matt-only apps (Microsoft ones and Chromium); the rest is shared with netsa
       # (users/shared/office.nix).

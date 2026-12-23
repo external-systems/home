@@ -37,8 +37,10 @@
         };
       };
 
-      # wife's own pinned apps, after everyone's (users/shared/plasma.nix).
+      # wife's own pinned apps, after everyone's (users/shared/plasma.nix);
+      # the browser first, next to Zen.
       shared.plasma.launchers = [
+        "applications:firefox.desktop"
         "applications:discord.desktop"
         "applications:spotify.desktop"
         "applications:org.prismlauncher.PrismLauncher.desktop"
