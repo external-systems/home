@@ -92,12 +92,6 @@ in {
                   mountpoint = "/var/log";
                   inherit mountOptions;
                 };
-                # Odoo's test databases, reset copies and snapshots: churn
-                # that never belongs in a root snapshot.
-                "@postgresql" = {
-                  mountpoint = "/var/lib/postgresql";
-                  inherit mountOptions;
-                };
                 # Container images and layers, all rebuildable: Docker and
                 # rootful Podman (rootless Podman lives in @home).
                 "@docker" = {

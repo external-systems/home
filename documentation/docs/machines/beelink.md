@@ -13,21 +13,19 @@ A **shared developer mini PC** for **matt and netsa**: a Beelink SER
 
 ## Boot entries
 
-| Entry | Desktop | Odoo (instances, PostgreSQL, nginx, Mailpit) | For |
-| --- | --- | --- | --- |
-| default | KDE Plasma | on | everyday use |
-| `kde` | KDE Plasma | off | desktop and builds with the memory Odoo would use |
-| `server` | none (text console, SSH) | on | a headless server |
+| Entry | Desktop | For |
+| --- | --- | --- |
+| default | KDE Plasma | everyday use |
+| `server` | none (text console, SSH) | a headless server |
 
 Pick one in the boot menu; a deploy switches to the default. Everything
 else (users, Docker, Tailscale, Wi-Fi, the remote-builder client) is the
-same in all three, including zram swap (zstd, up to half the RAM),
+same in both, including zram swap (zstd, up to half the RAM),
 which turns memory pressure into slowdowns instead of killed processes.
-Odoo's data stays on disk while `kde` runs. To switch
-without a reboot (`server` ends the desktop session):
+To switch without a reboot (`server` ends the desktop session):
 
 ```sh
-sudo /run/current-system/specialisation/kde/bin/switch-to-configuration test
+sudo /run/current-system/specialisation/server/bin/switch-to-configuration test
 sudo /run/booted-system/bin/switch-to-configuration test   # back to the boot entry
 ```
 
@@ -43,19 +41,18 @@ One 512 GB NVMe (`machines/beelink/disko.nix`):
 | root | rest | btrfs, label `root`, `compress=zstd:3,noatime` |
 
 btrfs subvolumes: `@root` (`/`), `@nix`, `@home`, `@log` (`/var/log`),
-`@postgresql` (Odoo's databases), `@docker`, `@containers` (rootful
-Podman), `@rancher` (k3s) and `@kubelet`. Each kind of data has its
+`@docker`, `@containers` (rootful Podman), `@rancher` (k3s) and
+`@kubelet`. Each kind of data has its
 own subvolume, so a root snapshot or rollback leaves the others alone.
 Kubernetes volumes are thin LVs in `pool0`, each with its own ext4 or
 xfs, so they can be snapshotted, restored and cloned; LVM's `thin_check`
 (`services.lvm.boot.thin`) and dmeventd are on for the pool. A
-monthly scrub checks every block's checksum. `/var/lib/postgresql` is
-no-CoW (`chattr +C`, set at boot): no fragmentation from PostgreSQL's
-in-place writes, at the cost of btrfs checksums and compression there
-(PostgreSQL 18's own page checksums stay on). k3s's etcd directory
-(`/var/lib/rancher/k3s/server/db`) is no-CoW too, made before k3s first
-starts. Changing this layout means
-wiping and reinstalling the machine.
+monthly scrub checks every block's checksum. k3s's etcd directory
+(`/var/lib/rancher/k3s/server/db`) is no-CoW (`chattr +C`), made before
+k3s first starts: no fragmentation from its constant small writes, at
+the cost of btrfs checksums there (its log keeps its own). Databases in
+Kubernetes need no such rule: their volumes are outside btrfs. Changing
+this layout means wiping and reinstalling the machine.
 
 ## What is loaded
 
@@ -65,13 +62,4 @@ wiping and reinstalling the machine.
   (netsa: Claude Code, pi, kimi, opencode; matt: Claude Code and pi),
   the headroom proxy, Docker, VSCodium and Ghostty.
 - **Only here:**
-    - **Odoo test instances** (`hostSpec.services.odoo`): throwaway Odoo 19
-      and 20 databases for testing (`demo19`, `blank19`, `demo20`,
-      `blank20`: demo data or empty), never production, reset in seconds and
-      snapshotted on demand, mail caught by Mailpit. Which instances
-      exist, and whether they are on the home LAN for a Windows laptop,
-      is in `configuration.nix`; how to use them is in the modules docs:
-      [Odoo](https://modules.external.systems/odoo.html) and
-      [reaching Odoo from other machines](https://modules.external.systems/odoo-access.html).
-      Login: `admin` / `clan vars get beelink odoo-passwords/admin-password`.
     - A 128 MiB socket buffer ceiling (network tuning).
