@@ -205,11 +205,14 @@
           };
         };
       };
-      # netsa's own pinned apps on the shared panel (users/shared/plasma.nix).
+      # netsa's own pinned apps, after everyone's (users/shared/plasma.nix).
       shared.plasma.launchers = [
+        "applications:discord.desktop"
         "applications:com.anthropic.Claude.desktop"
-        "applications:zen.desktop"
-        "applications:com.mitchellh.ghostty.desktop"
+        "applications:spotify.desktop"
+        "applications:freelens.desktop"
+        "applications:md.obsidian.Obsidian.desktop"
+        "applications:org.prismlauncher.PrismLauncher.desktop"
       ];
       # Vaults the 1Password SSH agent offers keys from. Without this file
       # it offers only the default vault; with it, only what is listed, so
