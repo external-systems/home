@@ -24,7 +24,8 @@ literals in git.
 ## Networking
 - `hostSpec.networking.shim` (temporary, until netif in external-systems/clanServices): `wifi` mode (NetworkManager) is the default on machines whose `facter.json` has a WLAN controller; `static` mode is set per machine in `configuration.nix` from `secrets.hosts.<m>.links.<link>` and `secrets.networks.<network>`.
 - Never write an address, interface or deploy target as a literal. A new machine's values go into not-secrets first (placeholders, which secrets' shape-parity check compares against), then secrets; then `nix flake update secrets` here.
-- Deploy: `clan machines update <m>` from the devenv shell (it provides the GitHub token nix needs for the private `secrets` input). euc-hel-0 builds on itself and has no token: `clan machines update euc-hel-0 --upload-inputs`.
+- Is a machine online: `clan network ping <m>` (read its words, the exit code is 0 for "not reachable" too), then `tailscale status`, then `clan ssh <m>`.
+- Deploy: `deploy switch <m>` (or `deploy boot <m>`, which reboots it) from the devenv shell (it provides the GitHub token nix needs for the private `secrets` input). It pings the machine first and builds here. Only when euc-hel-0 must build on itself, which has no token: `clan machines update euc-hel-0 --upload-inputs`.
 - New or changed clan vars: `clan vars generate <m>` commits to the current branch, and `main` takes PRs only. Run it in a worktree: `worktree new vars-<m>-<topic>`, cd there, `clan vars generate <m>`, `git push -u origin HEAD`, open a PR; deploy from `main` after it merges. `clan machines update` generates missing vars too, so run it only once `clan vars check <m>` passes on `main`. `checks.clan-vars-present` fails CI on a branch with missing vars.
 
 ## Tool loop
