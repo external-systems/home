@@ -42,7 +42,9 @@ settings and trusted caches, OpenSSH, the login message, network tuning
 ## Deploying
 
 From the devenv shell (it provides the token for the private values
-flake): `clan machines update <machine>`. Builds run on euc-hel-0. The
+flake): `deploy switch <machine>`, or `deploy boot <machine>` to reboot
+into the new system. It first checks the machine is online (`clan
+network ping`) and stops if it is not. Builds run on euc-hel-0. The
 `clan` command reads the clan admin key from 1Password (item
 `clan-sops-age` in the Family account's `Private` vault) through
 varlock; the 1Password app asks to approve each read.
@@ -58,6 +60,6 @@ worktree new vars-<machine>-<topic>  # prints the worktree path; cd there
 clan vars generate <machine>         # commits the new vars on that branch
 git push -u origin HEAD              # then open a PR and merge it
 cd ~/external-systems/home && worktree prune   # back on an updated main
-clan vars check <machine>            # all present: update commits nothing
-clan machines update <machine>
+clan vars check <machine>            # all present: the deploy commits nothing
+deploy switch <machine>
 ```

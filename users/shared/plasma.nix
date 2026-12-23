@@ -79,6 +79,10 @@ in {
     '';
   };
 
+  # The panel's disk monitor shows each machine's own filesystems, found
+  # from its disko layout.
+  config.homeSpec.programs.plasma-manager.diskMonitor.enable = true;
+
   config.programs.plasma = {
     # Default wallpaper; a user's profile sets its own to override it.
     workspace.wallpaper = lib.mkDefault "${pkgs.kdePackages.plasma-workspace-wallpapers}/share/wallpapers/Mountain/";

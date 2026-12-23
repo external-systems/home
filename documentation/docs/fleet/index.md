@@ -13,7 +13,7 @@ GitHub token with read access to it; the devenv shell hands nix
 `GH_TOKEN` (or `gh auth token`) as `access-tokens`:
 
 ```sh
-clan machines update kamrui-h1
+deploy switch kamrui-h1
 ```
 
 The public [external-systems/not-secrets](https://github.com/external-systems/not-secrets)
