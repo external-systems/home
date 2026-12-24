@@ -164,10 +164,11 @@
       };
       # Inventory settings are plain data: compatTool is a tool's
       # internal name, never a package.
-      programs.steam.config.apps = lib.mapAttrs (_: game:
-        {inherit (game) name env wrappers args;}
-        // lib.optionalAttrs (game.compatTool != null) {inherit (game) compatTool;})
-      settings.games;
+      programs.steam.config.apps =
+        lib.mapAttrs (_: game:
+          {inherit (game) name env wrappers args;}
+          // lib.optionalAttrs (game.compatTool != null) {inherit (game) compatTool;})
+        settings.games;
     };
   };
 }

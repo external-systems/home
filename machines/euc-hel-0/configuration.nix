@@ -8,7 +8,6 @@
 # is borg's layout reworked for this reinstall (NVMe RAID1, SATA ZFS
 # mirror).
 {
-  inputs,
   pkgs,
   secrets,
   ...
@@ -50,21 +49,11 @@
   # stable 8 hex digits work.
   networking.hostId = builtins.substring 0 8 (builtins.hashString "sha256" "euc-hel-0");
 
-  # nginx owns 80/443 (Headscale, clanServices D128, and the test
-  # services below); every virtual host gets a Let's Encrypt certificate.
+  # nginx owns 80/443 and serves Headscale only (clanServices D128), with
+  # a Let's Encrypt certificate.
   security.acme = {
     acceptTerms = true;
     defaults.email = "hostmaster@${secrets.domains.org}";
-  };
-
-  # MDMesh test instance (external-systems/modules): containers behind
-  # nginx, no backups; mdmesh-reset starts over.
-  hostSpec.services.mdmesh = {
-    enable = true;
-    domain = "mdmesh.${secrets.domains.org}";
-    # Served at https://mdmesh.<org>/apks/ for the console's "Use a
-    # link"; android-apk-demo.apk.sha256 beside it is the checksum.
-    apks = [inputs.android-apk.packages.${pkgs.stdenv.hostPlatform.system}.apk];
   };
 
   # Root is a thin LV (disko.nix): the initrd needs the thin-pool tools,
@@ -74,5 +63,11 @@
     fstrim.enable = true;
     # Monthly scrub: reads every block and repairs from the mirror.
     zfs.autoScrub.enable = true;
+    # On the public internet: no mDNS or LLMNR listener. clan-core opens
+    # 5353/udp on every machine; with this nothing answers there.
+    resolved.settings.Resolve = {
+      MulticastDNS = false;
+      LLMNR = false;
+    };
   };
 }

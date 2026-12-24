@@ -64,13 +64,6 @@
         clan-core.follows = "clan-core";
       };
     };
-
-    # The locked-down WebView demo APK, which euc-hel-0's nginx serves to
-    # MDMesh (hostSpec.services.mdmesh.apks). x86_64-linux only.
-    android-apk = {
-      url = "github:external-systems/android-apk";
-      inputs.org-pkgs.follows = "org-pkgs";
-    };
   };
 
   outputs = inputs:

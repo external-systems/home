@@ -1,40 +1,5 @@
 {
   "nodes": {
-    "android-apk": {
-      "inputs": {
-        "flake-parts": [
-          "android-apk",
-          "org-pkgs",
-          "flake-parts"
-        ],
-        "import-tree": [
-          "android-apk",
-          "org-pkgs",
-          "import-tree"
-        ],
-        "nixpkgs": [
-          "android-apk",
-          "org-pkgs",
-          "nixpkgs"
-        ],
-        "org-pkgs": [
-          "org-pkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797578270,
-        "narHash": "sha256-aTJC5M1S6KbkgmdBxrEUykJGPUVU7GnRBsZSIVdm18U=",
-        "owner": "external-systems",
-        "repo": "android-apk",
-        "rev": "9ca2b455cef4fa7455cc65c27300a0ab8c7cd376",
-        "type": "github"
-      },
-      "original": {
-        "owner": "external-systems",
-        "repo": "android-apk",
-        "type": "github"
-      }
-    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -629,11 +594,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1796087880,
-        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
         "type": "github"
       },
       "original": {
@@ -693,11 +658,11 @@
         "zen-browser": "zen-browser"
       },
       "locked": {
-        "lastModified": 1798035414,
-        "narHash": "sha256-onhB1zDxs1T3wENNfdGwTew9t2/9LJeNEifKFmC7FhA=",
+        "lastModified": 1798140156,
+        "narHash": "sha256-hEqcUG213W6ItZjwWNihKWRxFvkNFsMPSJhNhlcoyOs=",
         "owner": "external-systems",
         "repo": "pkgs",
-        "rev": "bbf5bf2354e35bdba019c94eaa3b05164b76fec4",
+        "rev": "0da895d66fcab568d16299e2987ae3e5f4979320",
         "type": "github"
       },
       "original": {
@@ -800,7 +765,6 @@
     },
     "root": {
       "inputs": {
-        "android-apk": "android-apk",
         "clan-core": "clan-core",
         "clanServices": "clanServices",
         "flake-parts": [

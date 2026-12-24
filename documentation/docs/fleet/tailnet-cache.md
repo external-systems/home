@@ -13,19 +13,19 @@ external-systems/pkgs `documentation/docs/ci.md`.
 
 | | |
 | --- | --- |
-| Headscale | `https://hs.<org>`: TLS from its own Let's Encrypt client (TLS-ALPN-01 on 443), DERP relay, STUN on 3478/udp |
+| Headscale | `https://hs.<org>`: TLS from euc-hel-0's nginx (Let's Encrypt, HTTP-01), DERP relay, STUN on 3478/udp |
 | MagicDNS | `<machine>.tail.<org>` |
 | attic | `http://euc-hel-0.tail.<org>:8080`, on `tailscale0` only; one cache, `dev` (what the dev machines build) |
 | Who reaches the cache | tailnet users and tagged nodes; infrastructure's test machines (`tag:infra-test`) reach port 8080 of `tag:cache` and nothing else |
-| Phones | MDMesh-managed Android phones, tagged `tag:phone`: they reach no node; tailnet users reach them |
+| Phones | Android phones, tagged `tag:phone`: they reach no node; tailnet users reach them |
 
 ## Bring-up
 
 1. **DNS** (Cloudflare, DNS only, never proxied): `hs.<org>` A and
    AAAA to euc-hel-0's public addresses (`secrets.hosts.euc-hel-0`).
-2. **Firewall:** the host firewall opens 443/tcp, 3478/udp and
-   41641/udp (Tailscale direct paths). The Robot firewall lets all
-   inbound traffic through; if it is ever narrowed, keep those three.
+2. **Firewall:** the host firewall opens 80/tcp and 443/tcp (nginx),
+   3478/udp and 41641/udp (Tailscale direct paths). The Robot firewall lets all
+   inbound traffic through; if it is ever narrowed, keep those four.
 3. **Vars** (this PR's branch, needs the age key from 1Password):
    `clan vars generate euc-hel-0`, push, merge.
 4. **Deploy** from `main`: `clan machines update euc-hel-0`. Headscale
@@ -90,7 +90,8 @@ external-systems/pkgs `documentation/docs/ci.md`.
 
 ## Headscale on the internet
 
-No proxy: Headscale serves its own TLS on 443 and STUN on 3478/udp. The
+nginx terminates TLS on 443 and proxies to Headscale on localhost;
+Headscale serves STUN on 3478/udp itself. The
 admin API and metrics listen on localhost only, joining needs a
 pre-auth key, and the DERP relay serves only the tailnet's nodes. The
 firewall drops per-source floods (clanServices D124): new connections to
