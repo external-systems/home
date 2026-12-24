@@ -30,21 +30,12 @@ reinstalled into this clan.
   (`http://euc-hel-0.tail.<org>:8080`, one cache, `dev`,
   objects collected after 30 days). Details:
   [Tailnet and binary cache](../fleet/tailnet-cache.md).
-- **nginx** owns ports 80 and 443 for every public site here, each
-  with its own Let's Encrypt certificate (HTTP-01). Headscale's
-  per-source rate limit on 443 covers all of them.
-- **MDMesh** (external-systems/modules `hostSpec.services.mdmesh`): a
-  test and demo instance of the Android device manager at
-  `https://mdmesh.<org>`. It runs as containers behind nginx, with no
-  backups. The first admin password is in
-  `/var/lib/mdmesh/admin-password`, and `mdmesh-reset --yes` starts over.
-  nginx also serves the external-systems/android-apk demo APK from the
-  Nix store at `https://mdmesh.<org>/apks/android-apk-demo.apk`, with its
-  SHA-256 in `android-apk-demo.apk.sha256`, for the console's **Use a
-  link**. A new APK reaches it with `nix flake update android-apk` and a
-  deploy.
+- **nginx** owns ports 80 and 443 and serves Headscale only, with a
+  Let's Encrypt certificate (HTTP-01).
 - **Only here:**
     - Storage: the root on a thin LVM volume over NVMe RAID1 (array
       events to the journal), and the SATA ZFS mirror `zbulk` (monthly
       scrub, ARC capped at 16 GiB), meant for OpenEBS ZFS LocalPV.
     - A 256 MiB socket buffer ceiling (network tuning).
+    - No mDNS or LLMNR (systemd-resolved): the machine is on the public
+      internet.

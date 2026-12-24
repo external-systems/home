@@ -22,25 +22,26 @@
         wayland.enable = true;
       };
     };
-    environment.systemPackages = with pkgs;
-    with kdePackages; [
-      video-downloader # download youtube videos
-      krunner
-      kate # text editor
-      kcharselect # Tool to select and copy special characters from all installed fonts
-      kcolorchooser # A small utility to select a color
-      kolourpaint # Easy-to-use paint program
-      ktorrent # Powerful BitTorrent client
-      filelight # disk usage analyzer
-      kalk # Calculator
-      xclip # Tool to access the X clipboard from a console application
-      zen-browser
-      discord
-      spotify
-      prismlauncher
-      obsidian
-      mediawriter
-      # rewaita
-    ];
+    environment.systemPackages =
+      with pkgs;
+      with kdePackages; [
+        video-downloader # download youtube videos
+        krunner
+        kate # text editor
+        kcharselect # Tool to select and copy special characters from all installed fonts
+        kcolorchooser # A small utility to select a color
+        kolourpaint # Easy-to-use paint program
+        ktorrent # Powerful BitTorrent client
+        filelight # disk usage analyzer
+        kalk # Calculator
+        xclip # Tool to access the X clipboard from a console application
+        zen-browser
+        discord
+        spotify
+        prismlauncher
+        obsidian
+        mediawriter
+        # rewaita
+      ];
   };
 }
