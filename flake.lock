@@ -86,11 +86,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797900095,
-        "narHash": "sha256-DI/Mf4pYrWdYTnT9BTuHoM4dv4t/JQWmQtlD/esITW8=",
+        "lastModified": 1798142754,
+        "narHash": "sha256-CTQqr0rM7PFP51dZ7BNfkeao5p7kP4JmiLnJ7Ez79Eg=",
         "owner": "external-systems",
         "repo": "clanServices",
-        "rev": "457c3db968e14a0bc95ae7195261cc46f595668d",
+        "rev": "28a7308aed10abdbb6fd6e38afb98c15b042171a",
         "type": "github"
       },
       "original": {
