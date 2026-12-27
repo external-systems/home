@@ -219,9 +219,9 @@
       # Private stays. infrastructure-test holds admin-ssh, the infra clan's
       # root key for its test machines (one vault per environment,
       # external-systems/infrastructure D41; add infrastructure-mgmt here
-      # once that vault exists). Hetzner, in the Netsam.com LLC account,
-      # holds "Hetzner - Netsam LLC", the root key of
-      # external-systems/hetzner-infrastructure's machines; a vault of
+      # once that vault exists). infrastructure, in the Netsam.com LLC account,
+      # holds admin-ssh-key, the root key of
+      # external-systems/infrastructure's machines; a vault of
       # another account needs its `account`. A vault renamed in 1Password must be
       # renamed here too, or the agent stops offering its keys. ssh reaches the agent through /etc/ssh/ssh_config
       # (modules' onepassword sshAgent).
@@ -233,7 +233,7 @@
         vault = "infrastructure-test"
 
         [[ssh-keys]]
-        vault = "Hetzner"
+        vault = "infrastructure"
         account = "Netsam.com LLC"
       '';
       # The public half of admin-ssh (1Password, vault infrastructure-test), so ssh
@@ -242,8 +242,8 @@
         ".ssh/infrastructure-admin.pub".text = ''
           ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIISQ7Pk9MXpD3ygKORPdmwA0YjaVoxU/u3LPksh6JBc6 admin-ssh
         '';
-        # The public half of "Hetzner - Netsam LLC" (vault Hetzner), the
-        # same as hetzner-infrastructure's keys/admin.pub.
+        # The public half of admin-ssh-key (vault infrastructure), the
+        # same as external-systems/infrastructure's keys/prod.pub.
         ".ssh/netsam-admin.pub".text = ''
           ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG5Fq2L1bdgaAiPMkL3OdsF48R1xaXKnY/8OukbPG+kI Hetzner - Netsam LLC
         '';
@@ -267,7 +267,7 @@
             IdentityFile = "~/.ssh/infrastructure-admin.pub";
             IdentitiesOnly = true;
           };
-          # Netsam's machines (external-systems/hetzner-infrastructure) by
+          # Netsam's machines (external-systems/infrastructure) by
           # name, bare or as a tailnet name (netsam-prod-fsn1-mng-0,
           # netsam-prod-fsn1-mng-0.<tailnet>): offer only their key.
           # Addresses stay in that repo; its `deploy` pins the key itself.
