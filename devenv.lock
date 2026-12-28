@@ -32,6 +32,23 @@
         "type": "github"
       }
     },
+    "clanServices": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798496628,
+        "narHash": "sha256-aIwZGOuwOKTG/XqJCjEjr6lzuSG4GMJiGN8rbtvsS+k=",
+        "owner": "external-systems",
+        "repo": "clanServices",
+        "rev": "267c71060b1822ca7f3b88854b964ba2009674a8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "external-systems",
+        "repo": "clanServices",
+        "rev": "267c71060b1822ca7f3b88854b964ba2009674a8",
+        "type": "github"
+      }
+    },
     "devenv": {
       "locked": {
         "dir": "src/modules",
@@ -230,17 +247,17 @@
         "zen-browser": "zen-browser"
       },
       "locked": {
-        "lastModified": 1798490026,
-        "narHash": "sha256-M7B00PDnTVtbmbSGhRbhJYZR5J5k/aD+WZUzKShGxZs=",
+        "lastModified": 1798496634,
+        "narHash": "sha256-C5oRytCIWa2dkQqX3WEdbHa1QdG04qPlYnqjT7SLvAY=",
         "owner": "external-systems",
         "repo": "pkgs",
-        "rev": "eec5633d1cf24a3936eaafaf6424190b7cb79679",
+        "rev": "9ff991be84f443659432efe4a67e0e88c9d6e50b",
         "type": "github"
       },
       "original": {
         "owner": "external-systems",
         "repo": "pkgs",
-        "rev": "eec5633d1cf24a3936eaafaf6424190b7cb79679",
+        "rev": "9ff991be84f443659432efe4a67e0e88c9d6e50b",
         "type": "github"
       }
     },
@@ -313,6 +330,7 @@
     },
     "root": {
       "inputs": {
+        "clanServices": "clanServices",
         "devenv": "devenv",
         "git-hooks": [
           "org-pkgs",
