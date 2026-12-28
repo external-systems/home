@@ -33,7 +33,7 @@ literals in git.
 - `git add` new files before any `nix` command.
 - A new worktree needs one `devenv shell -- true` before its first commit (it installs the git hooks); never skip a hook.
 - `fmt`, then `check` (`nix flake check` also evaluates every machine). Both must pass before a change is done.
-- After `nix flake update org-pkgs`, run `sync-locks` in the same commit.
+- After `nix flake update org-pkgs` or `clanServices`, run `sync-locks` in the same commit.
 
 ## Tags
 - A trait two or more machines share is a tag (`inventory.nix`); `configuration.nix` keeps only what that one machine has. Per-machine values for a tag are role settings (`roles.<tag>.machines.<m>.settings`).

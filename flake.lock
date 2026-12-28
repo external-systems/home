@@ -115,11 +115,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798492072,
-        "narHash": "sha256-NOVF3mEDu9csJihTvUSTyr2uVTX/XQknjsqf3oJfOAc=",
+        "lastModified": 1798496628,
+        "narHash": "sha256-aIwZGOuwOKTG/XqJCjEjr6lzuSG4GMJiGN8rbtvsS+k=",
         "owner": "external-systems",
         "repo": "clanServices",
-        "rev": "0523ca403efe41607f29a2426e86fcf90d07c5a5",
+        "rev": "267c71060b1822ca7f3b88854b964ba2009674a8",
         "type": "github"
       },
       "original": {
@@ -692,11 +692,11 @@
         "zen-browser": "zen-browser"
       },
       "locked": {
-        "lastModified": 1798490026,
-        "narHash": "sha256-M7B00PDnTVtbmbSGhRbhJYZR5J5k/aD+WZUzKShGxZs=",
+        "lastModified": 1798496634,
+        "narHash": "sha256-C5oRytCIWa2dkQqX3WEdbHa1QdG04qPlYnqjT7SLvAY=",
         "owner": "external-systems",
         "repo": "pkgs",
-        "rev": "eec5633d1cf24a3936eaafaf6424190b7cb79679",
+        "rev": "9ff991be84f443659432efe4a67e0e88c9d6e50b",
         "type": "github"
       },
       "original": {
@@ -878,11 +878,11 @@
         "skills-terraform": "skills-terraform"
       },
       "locked": {
-        "lastModified": 1798493727,
-        "narHash": "sha256-iTQYqOUr469E6KDLMzVwyPtTVXs7JEwdX20bPSoDNLY=",
+        "lastModified": 1798496657,
+        "narHash": "sha256-Bcea4R1U3UubBe1WW29Y2YLwihHMYL09o/J1Lw9R2y0=",
         "owner": "external-systems",
         "repo": "skills",
-        "rev": "13d27e78761be4ea0cfee11e0398221e4ca0eede",
+        "rev": "5d16ce609372004b6ef6ac0445c3e7c2f036a679",
         "type": "github"
       },
       "original": {

@@ -12,10 +12,6 @@
   imports = [../clanServices/flake-module.nix];
 
   clan = {
-    # The exports the org clan services write (headscale:
-    # `ingress_backend`): clan-core knows only its own.
-    inherit (inputs.clanServices.lib) exportInterfaces;
-
     inventory = import ../inventory.nix {
       inherit lib;
       secrets = inputs.secrets.values;

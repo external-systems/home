@@ -1,6 +1,6 @@
 # home's additions to the org shell (org-pkgs/devenv: fmt, check,
 # sync-locks, docs, slides, worktree) and the org clan shell
-# (org-pkgs/devenv/clan: `clan` with SOPS_AGE_KEY from 1Password through
+# (clanServices/devenv/clan: `clan` with SOPS_AGE_KEY from 1Password through
 # varlock, `deploy boot|switch`, clan-cli, `clan vars check` as part of `check`). The
 # shell itself never holds a secret, and there is no .env.
 _: {
