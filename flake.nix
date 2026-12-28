@@ -13,14 +13,9 @@
 
     # Consumer-facing inputs only; dev-only inputs go in dev/flake.nix.
 
-    # Clan: inventory, vars, deployment. Rides the one nixpkgs.
-    clan-core = {
-      url = "https://git.clan.lol/clan/clan-core/archive/main.tar.gz";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flake-parts.follows = "flake-parts";
-      };
-    };
+    # Clan: inventory, vars, deployment. The revision clanServices pins
+    # and tests; `nix flake update clanServices` moves both.
+    clan-core.follows = "clanServices/clan-core";
 
     # NixOS and home-manager modules (hostSpec.* / homeSpec.*). Brings
     # home-manager, plasma-manager and jovian. Its skills input follows
@@ -59,10 +54,7 @@
     # (inventory.nix); netif replaces the networking shim later.
     clanServices = {
       url = "github:external-systems/clanServices";
-      inputs = {
-        org-pkgs.follows = "org-pkgs";
-        clan-core.follows = "clan-core";
-      };
+      inputs.org-pkgs.follows = "org-pkgs";
     };
   };
 
