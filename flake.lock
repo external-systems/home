@@ -480,11 +480,11 @@
         "whisper-dictation": "whisper-dictation"
       },
       "locked": {
-        "lastModified": 1798035022,
-        "narHash": "sha256-myARpHh0CjUzqNCAwXc+GnRYzCFWmwHTbSKymH3WthE=",
+        "lastModified": 1798498354,
+        "narHash": "sha256-vVvaUqZ7bGyFYU5ngh7/jvxEhSVc/V49wWY6lcMqdXY=",
         "owner": "external-systems",
         "repo": "modules",
-        "rev": "f2f2adc2135f839421e36f534dc9b788249b13e1",
+        "rev": "f05e8ad47e5afe505d180d7e0dd961f097b03e4b",
         "type": "github"
       },
       "original": {
@@ -840,11 +840,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797899548,
-        "narHash": "sha256-LBfTfhLuYeCQiPg+++VggTcxF6g/5AU5XLRrfgyCpUY=",
+        "lastModified": 1798498332,
+        "narHash": "sha256-k9fWuHAMJsxos+K5jIuMbli33YF1l58YZAD0HkVL7+I=",
         "owner": "external-systems",
         "repo": "secrets",
-        "rev": "366a0556202705d87c4c98e2cb0c472d03c47e52",
+        "rev": "95da41e50349be3b13981747228897c06340c48a",
         "type": "github"
       },
       "original": {
