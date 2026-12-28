@@ -247,17 +247,17 @@
         "zen-browser": "zen-browser"
       },
       "locked": {
-        "lastModified": 1798496634,
-        "narHash": "sha256-C5oRytCIWa2dkQqX3WEdbHa1QdG04qPlYnqjT7SLvAY=",
+        "lastModified": 1798499775,
+        "narHash": "sha256-vbEraQZdp7yNQ3Xmn+tg4fUafbRx6NYM1YDn+66HWmI=",
         "owner": "external-systems",
         "repo": "pkgs",
-        "rev": "9ff991be84f443659432efe4a67e0e88c9d6e50b",
+        "rev": "b19bc3a83a3bf1cb5f67631a966b0cf631eee3ce",
         "type": "github"
       },
       "original": {
         "owner": "external-systems",
         "repo": "pkgs",
-        "rev": "9ff991be84f443659432efe4a67e0e88c9d6e50b",
+        "rev": "b19bc3a83a3bf1cb5f67631a966b0cf631eee3ce",
         "type": "github"
       }
     },
