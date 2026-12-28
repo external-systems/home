@@ -224,6 +224,7 @@ in {
       roles.default = {
         settings = {
           user = "netsa";
+          prompt = true;
           share = true;
         };
         tags = ["netsa"];
@@ -237,6 +238,7 @@ in {
       roles.default = {
         settings = {
           user = "wife";
+          prompt = true;
           share = true;
         };
         tags = ["wife"];
@@ -250,6 +252,7 @@ in {
       roles.default = {
         settings = {
           user = "matt";
+          prompt = true;
           share = true;
         };
         tags = ["matt"];
