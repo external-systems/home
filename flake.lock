@@ -115,11 +115,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798496628,
-        "narHash": "sha256-aIwZGOuwOKTG/XqJCjEjr6lzuSG4GMJiGN8rbtvsS+k=",
+        "lastModified": 1798550638,
+        "narHash": "sha256-n2wDgZMng+bzawG9qvnGvXz4aEqBBeFG0yLt5Dlp/f0=",
         "owner": "external-systems",
         "repo": "clanServices",
-        "rev": "267c71060b1822ca7f3b88854b964ba2009674a8",
+        "rev": "ac0457fb1a1aaa6d0b24851af1b9d181934c6abd",
         "type": "github"
       },
       "original": {
@@ -692,11 +692,11 @@
         "zen-browser": "zen-browser"
       },
       "locked": {
-        "lastModified": 1798499775,
-        "narHash": "sha256-vbEraQZdp7yNQ3Xmn+tg4fUafbRx6NYM1YDn+66HWmI=",
+        "lastModified": 1798512058,
+        "narHash": "sha256-R7U1fwWom6lfPYoYyifomV9AomOr01C7SvuVbhq16vs=",
         "owner": "external-systems",
         "repo": "pkgs",
-        "rev": "b19bc3a83a3bf1cb5f67631a966b0cf631eee3ce",
+        "rev": "f905fe86d37ccb50c55319f5ccb1660db8137620",
         "type": "github"
       },
       "original": {

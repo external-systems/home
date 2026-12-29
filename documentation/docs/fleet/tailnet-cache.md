@@ -40,7 +40,7 @@ external-systems/pkgs `documentation/docs/ci.md`.
    and `cache`). One shared var, set once on a branch (1Password):
     - `headscale-tailnet-authkey/authkey`: a reusable key of the
       `tailnet` user, from euc-hel-0:
-      `headscale preauthkeys create --reusable --expiration 8760h --user 1`.
+      `headscale auth keys create tailnet --reusable --expiry 8760h`.
 
    Set it with `clan vars set <pc> <generator>/<file>` (stdin), then
    `clan vars generate <m>` for every PC and euc-hel-0 so each can
@@ -57,7 +57,7 @@ external-systems/pkgs `documentation/docs/ci.md`.
    euc-hel-0 mints its own token (`attic-cache-self-token`).
 9. **infrastructure's machines** (D126): a reusable, ephemeral key
    tagged `tag:infra-test`
-   (`headscale preauthkeys create --reusable --ephemeral --tags tag:infra-test --expiration 2160h --user 1`),
+   (`headscale auth keys create tag:infra-test --reusable --ephemeral --expiry 2160h`),
    kept in 1Password `infrastructure-test`, item `headscale-authkey`,
    field `credential`. Their clan runs a client-only `headscale`
    instance (`loginServer = "https://hs.<org>"`). Offline for 30 min,
@@ -65,7 +65,7 @@ external-systems/pkgs `documentation/docs/ci.md`.
 10. **Phones**: a reusable key tagged `tag:phone`, not ephemeral (a
     phone is often offline), made on euc-hel-0 straight into 1Password
     `Personal`, item `headscale-phone-authkey`, field `credential`:
-    `headscale preauthkeys create --reusable --tags tag:phone --expiration 2160h --user 1`.
+    `headscale auth keys create tag:phone --reusable --expiry 2160h`.
     On the phone: Tailscale app → ⋮ → **Use custom coordination
     server** → `https://hs.<org>` → **Use an auth key**, paste it, then
     tap **Connect** (not Log in). A `tag:phone` node reaches no other
@@ -123,3 +123,40 @@ NixOS firewall) and iptables (`hashlimit`, euc-hel-0 today). Joined nodes hold o
 - Tokens expire after a year: `clan vars generate euc-hel-0 --regenerate --generator attic-cache-tokens`
   on a branch, then set the PCs' `attic-cache-push/token` from
   `attic-cache-tokens/dev` again.
+- atticd's database: `attic-cache-statistics` runs daily and keeps the
+  statistics SQLite picks its indexes by. Without them each uploaded
+  chunk makes it read every row of the table, and pushes crawl.
+
+## Headscale's database
+
+0.30 (a beta, the version the clanServices service runs) changes the
+database at its first start, for good: 0.29 cannot be started on it
+again. **Before the first deploy with 0.30**, make a copy. On euc-hel-0,
+as root:
+
+```sh
+umask 077
+mkdir -p /root/headscale-0.29
+systemctl stop headscale      # joined machines keep their connections
+nix run nixpkgs#sqlite -- /var/lib/headscale/db.sqlite ".backup '/root/headscale-0.29/db.sqlite'"
+cp -a /var/lib/headscale/noise_private.key /var/lib/headscale/derp_server_private.key /root/headscale-0.29/
+nix run nixpkgs#sqlite -- /root/headscale-0.29/db.sqlite 'PRAGMA integrity_check; SELECT count(*) FROM nodes;'
+systemctl start headscale
+```
+
+`.backup` includes what is still in the write-ahead log; a `cp` of
+`db.sqlite` alone does not. Expect `ok` and the number of nodes.
+
+To go back to 0.29, over SSH at the public address (the tailnet may be
+away), with the generation from before the deploy:
+
+```sh
+systemctl stop headscale
+rm -f /var/lib/headscale/db.sqlite /var/lib/headscale/db.sqlite-wal /var/lib/headscale/db.sqlite-shm
+install -m 0600 -o headscale -g headscale /root/headscale-0.29/db.sqlite /var/lib/headscale/db.sqlite
+nixos-rebuild list-generations                                    # find the number N
+nix-env -p /nix/var/nix/profiles/system --switch-generation N
+/nix/var/nix/profiles/system/bin/switch-to-configuration switch   # starts Headscale 0.29
+```
+
+Machines that joined after the copy must join again.

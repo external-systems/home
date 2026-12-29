@@ -6,7 +6,7 @@
 # pkgs ("attribute 'bash' missing").
 inputs:
   org-pkgs:
-    url: github:external-systems/pkgs/b19bc3a83a3bf1cb5f67631a966b0cf631eee3ce
+    url: github:external-systems/pkgs/f905fe86d37ccb50c55319f5ccb1660db8137620
   nixpkgs:
     follows: org-pkgs/nixpkgs
   # The org shell's git hooks; devenv reads inputs from this file only.
@@ -15,7 +15,7 @@ inputs:
   # The clan shell (below), at the revision flake.lock holds
   # (checks.lock-sync; fix with `sync-locks`).
   clanServices:
-    url: github:external-systems/clanServices/267c71060b1822ca7f3b88854b964ba2009674a8
+    url: github:external-systems/clanServices/ac0457fb1a1aaa6d0b24851af1b9d181934c6abd
     flake: false
 imports:
   # The org shell: fmt, check, sync-locks, docs, slides; devenv up serves
