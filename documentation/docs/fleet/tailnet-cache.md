@@ -13,7 +13,7 @@ external-systems/pkgs `documentation/docs/ci.md`.
 
 | | |
 | --- | --- |
-| Headscale | `https://hs.<org>`: TLS from euc-hel-0's nginx (Let's Encrypt, HTTP-01), DERP relay, STUN on 3478/udp |
+| Headscale | `https://hs.<org>`: TLS from euc-hel-0's Traefik (the `ingress` instance `front`; Let's Encrypt, HTTP-01), DERP relay, STUN on 3478/udp |
 | MagicDNS | `<machine>.tail.<org>` |
 | attic | `http://euc-hel-0.tail.<org>:8080`, on `tailscale0` only; one cache, `dev` (what the dev machines build) |
 | Who reaches the cache | tailnet users and tagged nodes; infrastructure's test machines (`tag:infra-test`) reach port 8080 of `tag:cache` and nothing else |
@@ -23,7 +23,7 @@ external-systems/pkgs `documentation/docs/ci.md`.
 
 1. **DNS** (Cloudflare, DNS only, never proxied): `hs.<org>` A and
    AAAA to euc-hel-0's public addresses (`secrets.hosts.euc-hel-0`).
-2. **Firewall:** the host firewall opens 80/tcp and 443/tcp (nginx),
+2. **Firewall:** the host firewall opens 80/tcp and 443/tcp (Traefik),
    3478/udp and 41641/udp (Tailscale direct paths). The Robot firewall lets all
    inbound traffic through; if it is ever narrowed, keep those four.
 3. **Vars** (this PR's branch, needs the age key from 1Password):
@@ -90,14 +90,32 @@ external-systems/pkgs `documentation/docs/ci.md`.
 
 ## Headscale on the internet
 
-nginx terminates TLS on 443 and proxies to Headscale on localhost;
-Headscale serves STUN on 3478/udp itself. The
-admin API and metrics listen on localhost only, joining needs a
-pre-auth key, and the DERP relay serves only the tailnet's nodes. The
-firewall drops per-source floods (clanServices D124): new connections to
-443 over 30/min (burst 60) and STUN over 20/s (burst 100), per IPv4
-address or IPv6 /64. It works with nftables (an own table before the
-NixOS firewall) and iptables (`hashlimit`, euc-hel-0 today). Joined nodes hold one connection and never hit it.
+Traefik (clanServices `ingress`, instance `front`) terminates TLS on 443
+and proxies to Headscale on localhost; Headscale serves STUN on
+3478/udp itself. The admin API and metrics listen on localhost only,
+joining needs a pre-auth key, and the DERP relay serves only the
+tailnet's nodes. The firewall (nftables) drops per-source floods: new
+connections to 80 and 443 over 1/s (burst 60), and STUN over 20/s
+(burst 100), per IPv4 address or IPv6 /64. Joined nodes hold one
+connection and never hit it.
+
+**CrowdSec** reads Traefik's access log. An address that scans or
+attacks is dropped for four hours, on every port but SSH's.
+
+- Never banned: the tailnet (`100.64.0.0/10`, `fd7a:115c:a1e0::/48`),
+  private and link-local ranges, the home LAN's IPv6 prefix, and the
+  home's public IPv4 address, `networks.home-wan.ipv4.cidr` in the
+  values flake. **Without that value CrowdSec stays off** (a warning
+  says so at every evaluation). When the provider changes the address,
+  change the value and deploy.
+- It fails open: Traefik and Headscale do not depend on it. While it is
+  down there are no new bans.
+- It does not read sshd's log: the `ingress` service has no such option.
+- Who is banned: `ingress-cscli decisions list`; lift one with
+  `ingress-cscli decisions delete --ip <address>`. SSH at the public
+  address always works, also from a banned one.
+- Units: `ingress-front` (Traefik), `ingress-crowdsec` (the engine),
+  `ingress-bans` (the firewall table), `ingress-bouncer` (fills it).
 
 ## Operating
 

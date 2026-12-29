@@ -13,6 +13,9 @@
   secrets,
 }: let
   inherit (secrets) hosts;
+  # The home's public address, as the internet sees it. Null until the
+  # values flake has it.
+  homeIpv4 = secrets.networks.home-wan.ipv4.cidr or null;
 in {
   meta = {
     name = "home";
@@ -138,8 +141,8 @@ in {
     # an ephemeral tag:infra-test key (1Password infrastructure-test,
     # item headscale-authkey) and reach the cache port only (D126).
     # Phones join with a reusable tag:phone key and reach nothing.
-    # Behind the host's nginx (D128), which owns 80/443 on euc-hel-0 for
-    # Headscale only; ACME settings in its configuration.nix.
+    # Behind the instance `front` below, which owns 80/443 on euc-hel-0
+    # for Headscale only. STUN goes to Headscale itself.
     tailnet = {
       module = {
         input = "clanServices";
@@ -148,7 +151,10 @@ in {
       roles = {
         server.machines.euc-hel-0.settings = {
           serverUrl = "https://hs.${secrets.domains.org}";
-          tls.mode = "nginx";
+          tls = {
+            mode = "ingress";
+            ingress.instance = "front";
+          };
           baseDomain = "tail.${secrets.domains.org}";
           overrideLocalDns = false;
           ci.enable = false;
@@ -164,6 +170,53 @@ in {
           machines.euc-hel-0.settings.tags = ["tag:cache"];
           # the PCs trust tailscale0 (the policy is the gate)
           tags.pc.settings.trustInterface = true;
+        };
+      };
+    };
+
+    # --- The front door of Headscale --- #
+    # Traefik on euc-hel-0 ends TLS and CrowdSec reads its access log: an
+    # address that scans or attacks is dropped in the firewall for four
+    # hours, on every port but SSH's. CrowdSec down: Traefik and Headscale
+    # do not depend on it, and only new bans are missing.
+    front = {
+      module = {
+        input = "clanServices";
+        name = "ingress";
+      };
+      roles.entry.machines.euc-hel-0.settings = {
+        # checked over port 80: no DNS token
+        certificates.default = "acme";
+        acme.email = "hostmaster@${secrets.domains.org}";
+        # would open 443/udp, which nothing here needs
+        http3.enable = false;
+        # As the headscale service limited nginx (its connLimit), at the
+        # lowest rate this option has: a whole home shares one IPv4.
+        limits.connections = {
+          perSecond = 1;
+          burst = 60;
+        };
+        crowdsec = {
+          # This Headscale controls the home's tailnet: without the
+          # home's address in `never` a ban could cut the home off, so
+          # CrowdSec stays off until the values flake names it.
+          enable = homeIpv4 != null;
+          never =
+            [
+              # the tailnet, both families
+              "100.64.0.0/10"
+              "fd7a:115c:a1e0::/48"
+              # private and link-local ranges
+              "10.0.0.0/8"
+              "172.16.0.0/12"
+              "192.168.0.0/16"
+              "169.254.0.0/16"
+              "fc00::/7"
+              "fe80::/10"
+              # the home's own prefix
+              secrets.networks.home-lan.ipv6.cidr
+            ]
+            ++ lib.optional (homeIpv4 != null) homeIpv4;
         };
       };
     };
