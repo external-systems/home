@@ -99,21 +99,28 @@ connections to 80 and 443 over 1/s (burst 60), and STUN over 20/s
 (burst 100), per IPv4 address or IPv6 /64. Joined nodes hold one
 connection and never hit it.
 
-**CrowdSec** reads Traefik's access log. An address that scans or
-attacks is dropped for four hours, on every port but SSH's.
+**CrowdSec** reads Traefik's access log and the journal of the machine's
+sshd. An address that scans or attacks the site, or fails six SSH logins
+in quick succession, is dropped for four hours: on 80, 443 and SSH alike.
+SSH stays open to everybody who is not banned, also outside the tailnet.
 
 - Never banned: the tailnet (`100.64.0.0/10`, `fd7a:115c:a1e0::/48`),
-  private and link-local ranges, the home LAN's IPv6 prefix, and the
-  home's public IPv4 address, `networks.home-wan.ipv4.cidr` in the
-  values flake. **Without that value CrowdSec stays off** (a warning
-  says so at every evaluation). When the provider changes the address,
-  change the value and deploy.
-- It fails open: Traefik and Headscale do not depend on it. While it is
-  down there are no new bans.
-- It does not read sshd's log: the `ingress` service has no such option.
-- Who is banned: `ingress-cscli decisions list`; lift one with
-  `ingress-cscli decisions delete --ip <address>`. SSH at the public
-  address always works, also from a banned one.
+  private and link-local ranges, and the home: its public IPv4 address
+  (`networks.home-wan.ipv4.cidr` in the values flake) and its IPv6
+  prefix (`networks.home-lan.ipv6.cidr`).
+- Open to a banned address: Tailscale's port (41641/udp), so the tailnet
+  goes on, and the remote builder's sshd (22998; its log is not read).
+- A login that succeeds never counts.
+- It fails open: Traefik, Headscale and sshd do not depend on it. While
+  it is down there are no new bans.
+- **When the provider changes the home's addresses**, change them in
+  external-systems/secrets, `nix flake update secrets` here, and deploy.
+  Until then failed logins from the home can ban it.
+- Locked out: go in over the tailnet or from another address, wait four
+  hours, or use the KVM console of Hetzner Robot; then
+  `ingress-cscli decisions delete --ip <address>`.
+- Who is banned: `ingress-cscli decisions list`; why:
+  `ingress-cscli alerts list`.
 - Units: `ingress-front` (Traefik), `ingress-crowdsec` (the engine),
   `ingress-bans` (the firewall table), `ingress-bouncer` (fills it).
 

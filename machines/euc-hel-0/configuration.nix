@@ -8,7 +8,6 @@
 # is borg's layout reworked for this reinstall (NVMe RAID1, SATA ZFS
 # mirror).
 {
-  lib,
   pkgs,
   secrets,
   ...
@@ -49,9 +48,6 @@
   # ZFS refuses to import a pool last used by another host id; any
   # stable 8 hex digits work.
   networking.hostId = builtins.substring 0 8 (builtins.hashString "sha256" "euc-hel-0");
-
-  # The inventory's `front` instance keeps CrowdSec off without it.
-  warnings = lib.optional (!(secrets.networks ? home-wan)) "euc-hel-0: CrowdSec is off: the values flake has no networks.home-wan.ipv4.cidr, the home's public address that is never banned";
 
   # Root is a thin LV (disko.nix): the initrd needs the thin-pool tools,
   # and discards keep the pools from filling up.

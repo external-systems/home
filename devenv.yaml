@@ -15,7 +15,7 @@ inputs:
   # The clan shell (below), at the revision flake.lock holds
   # (checks.lock-sync; fix with `sync-locks`).
   clanServices:
-    url: github:external-systems/clanServices/ac0457fb1a1aaa6d0b24851af1b9d181934c6abd
+    url: github:external-systems/clanServices/189c0fa301aab95b7d8225a18d31b6ba6a88d357
     flake: false
 imports:
   # The org shell: fmt, check, sync-locks, docs, slides; devenv up serves

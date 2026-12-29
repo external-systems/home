@@ -13,9 +13,8 @@
   secrets,
 }: let
   inherit (secrets) hosts;
-  # The home's public address, as the internet sees it. Null until the
-  # values flake has it.
-  homeIpv4 = secrets.networks.home-wan.ipv4.cidr or null;
+  # The remote builder's sshd: its own port, which a ban leaves open.
+  builderPort = 22998;
 in {
   meta = {
     name = "home";
@@ -122,6 +121,7 @@ in {
         server.machines.euc-hel-0.settings = {
           # The builder's address is its deploy host, without the user.
           address = lib.last (lib.splitString "@" hosts.euc-hel-0.targetHost);
+          port = builderPort;
           trust = "trusted";
         };
         client.tags.pc = {};
@@ -175,10 +175,12 @@ in {
     };
 
     # --- The front door of Headscale --- #
-    # Traefik on euc-hel-0 ends TLS and CrowdSec reads its access log: an
-    # address that scans or attacks is dropped in the firewall for four
-    # hours, on every port but SSH's. CrowdSec down: Traefik and Headscale
-    # do not depend on it, and only new bans are missing.
+    # Traefik on euc-hel-0 ends TLS. CrowdSec reads its access log and
+    # sshd's journal: an address that scans or guesses logins is dropped
+    # in the firewall for four hours, SSH included. SSH stays open to
+    # everybody else, not to the tailnet only: that may be away. CrowdSec
+    # down: Traefik, Headscale and sshd do not depend on it, and there
+    # are no new bans.
     front = {
       module = {
         input = "clanServices";
@@ -197,26 +199,25 @@ in {
           burst = 60;
         };
         crowdsec = {
-          # This Headscale controls the home's tailnet: without the
-          # home's address in `never` a ban could cut the home off, so
-          # CrowdSec stays off until the values flake names it.
-          enable = homeIpv4 != null;
-          never =
-            [
-              # the tailnet, both families
-              "100.64.0.0/10"
-              "fd7a:115c:a1e0::/48"
-              # private and link-local ranges
-              "10.0.0.0/8"
-              "172.16.0.0/12"
-              "192.168.0.0/16"
-              "169.254.0.0/16"
-              "fc00::/7"
-              "fe80::/10"
-              # the home's own prefix
-              secrets.networks.home-lan.ipv6.cidr
-            ]
-            ++ lib.optional (homeIpv4 != null) homeIpv4;
+          ssh.enable = true;
+          # key logins only, and its log is not read
+          exemptPorts.tcp = [builderPort];
+          never = [
+            # the tailnet, both families
+            "100.64.0.0/10"
+            "fd7a:115c:a1e0::/48"
+            # private and link-local ranges
+            "10.0.0.0/8"
+            "172.16.0.0/12"
+            "192.168.0.0/16"
+            "169.254.0.0/16"
+            "fc00::/7"
+            "fe80::/10"
+            # The home. A ban would cut it off from this Headscale. When
+            # the provider changes the address: secrets, bump, deploy.
+            secrets.networks.home-wan.ipv4.cidr
+            secrets.networks.home-lan.ipv6.cidr
+          ];
         };
       };
     };

@@ -32,7 +32,7 @@ reinstalled into this clan.
   [Tailnet and binary cache](../fleet/tailnet-cache.md).
 - **Traefik with CrowdSec** (clanServices `ingress`, instance `front`):
   owns ports 80 and 443 and serves Headscale only, with a Let's Encrypt
-  certificate (HTTP-01). CrowdSec bans who scans it; details:
+  certificate (HTTP-01). CrowdSec bans who scans it or guesses SSH logins; details:
   [Headscale on the internet](../fleet/tailnet-cache.md#headscale-on-the-internet).
 - **Only here:**
     - Storage: the root on a thin LVM volume over NVMe RAID1 (array
