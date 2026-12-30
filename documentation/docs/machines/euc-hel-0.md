@@ -21,7 +21,7 @@ reinstalled into this clan.
   KVM for NixOS VM tests, 16 jobs). Details:
   [Remote builder (euc-hel-0)](../fleet/remote-builder.md).
 - **Headscale** (external-systems/clanServices `headscale`, server role):
-  the fleet's tailnet at `hs.<org>`, behind nginx (loopback port 8085;
+  the fleet's tailnet at `hs.<org>`, behind Traefik (loopback port 8085;
   STUN on 3478/udp stays direct). euc-hel-0 is also its first client, tagged `tag:cache`,
   with a key it makes itself. No GitHub runner joins: the CI tag is
   off.
@@ -30,8 +30,10 @@ reinstalled into this clan.
   (`http://euc-hel-0.tail.<org>:8080`, one cache, `dev`,
   objects collected after 30 days). Details:
   [Tailnet and binary cache](../fleet/tailnet-cache.md).
-- **nginx** owns ports 80 and 443 and serves Headscale only, with a
-  Let's Encrypt certificate (HTTP-01).
+- **Traefik with CrowdSec** (clanServices `ingress`, instance `front`):
+  owns ports 80 and 443 and serves Headscale only, with a Let's Encrypt
+  certificate (HTTP-01). CrowdSec bans who scans it or guesses SSH logins; details:
+  [Headscale on the internet](../fleet/tailnet-cache.md#headscale-on-the-internet).
 - **Only here:**
     - Storage: the root on a thin LVM volume over NVMe RAID1 (array
       events to the journal), and the SATA ZFS mirror `zbulk` (monthly

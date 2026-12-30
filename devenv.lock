@@ -35,17 +35,17 @@
     "clanServices": {
       "flake": false,
       "locked": {
-        "lastModified": 1798550638,
-        "narHash": "sha256-n2wDgZMng+bzawG9qvnGvXz4aEqBBeFG0yLt5Dlp/f0=",
+        "lastModified": 1798612123,
+        "narHash": "sha256-68TOInYoiwqEEIov+CvV9CPG8uWex3fr0qG7iv4MWso=",
         "owner": "external-systems",
         "repo": "clanServices",
-        "rev": "ac0457fb1a1aaa6d0b24851af1b9d181934c6abd",
+        "rev": "441f565b793228039c91795625dd23560c7b72a8",
         "type": "github"
       },
       "original": {
         "owner": "external-systems",
         "repo": "clanServices",
-        "rev": "ac0457fb1a1aaa6d0b24851af1b9d181934c6abd",
+        "rev": "441f565b793228039c91795625dd23560c7b72a8",
         "type": "github"
       }
     },

@@ -49,13 +49,6 @@
   # stable 8 hex digits work.
   networking.hostId = builtins.substring 0 8 (builtins.hashString "sha256" "euc-hel-0");
 
-  # nginx owns 80/443 and serves Headscale only (clanServices D128), with
-  # a Let's Encrypt certificate.
-  security.acme = {
-    acceptTerms = true;
-    defaults.email = "hostmaster@${secrets.domains.org}";
-  };
-
   # Root is a thin LV (disko.nix): the initrd needs the thin-pool tools,
   # and discards keep the pools from filling up.
   services = {
