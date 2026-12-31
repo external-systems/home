@@ -10,6 +10,8 @@ ultrawide monitor and shared drives.
     here. Moving it means swapping its `pc` and `gaming` tags for
     `server` (the `machine-type` service refuses a mix) and redoing
     `configuration.nix`.
+    The plan for that, as the home's router:
+    [nixos becomes the home router](nixos-router-plan.md).
 
 | | |
 | --- | --- |
